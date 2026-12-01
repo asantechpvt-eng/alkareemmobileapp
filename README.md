@@ -72,3 +72,6 @@ a price updated in the POS syncs to the server when internet is available,
 and the website and this app then show the new price. The POS will have an
 Online Orders section showing website/app orders. None of that code lives
 here — this app only consumes the live store.
+
+App link page: https://asantechpvt-eng.github.io/alkareemmobileapp/
+APK download: https://github.com/asantechpvt-eng/alkareemmobileapp/releases/download/latest/app-debug.apk
