@@ -29,6 +29,28 @@
   </div>
 </div>
 
+<!-- Account prompt (first time only, skippable) -->
+<div id="accountPrompt" class="prompt-overlay hidden" role="dialog" aria-label="Add your number">
+  <div class="prompt-sheet">
+    <div class="prompt-avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <h3>Add your number for faster checkout</h3>
+    <p>Saved on this phone only — no account, no OTP. Your name, number and address fill in automatically next time.</p>
+    <label class="field">
+      <span>Full name</span>
+      <input type="text" id="promptName" placeholder="Your name" autocomplete="name" />
+    </label>
+    <label class="field">
+      <span>Mobile number</span>
+      <input type="tel" id="promptPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
+      <small class="field-error" id="promptErrPhone"></small>
+    </label>
+    <button class="btn btn-gold btn-block" id="promptSaveBtn">Save</button>
+    <button class="btn btn-ghost btn-block" id="promptSkipBtn">Skip</button>
+  </div>
+</div>
+
 <!-- App header -->
 <header class="app-header" id="appHeader">
   <div class="header-top">
@@ -68,6 +90,21 @@
       <div class="banner-dots" id="bannerDots"></div>
     </div>
 
+    <div id="priceDropAlerts"></div>
+
+    <button class="loyalty-strip" data-nav="account" id="loyaltyStrip">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6Z"/></svg>
+      <span id="loyaltyStripText">Loyalty Points: 0 · Earn 1 point per Rs 100 · 100 points = Rs 50 off</span>
+    </button>
+
+    <div id="homeReorderWrap" class="hidden">
+      <div class="section-head">
+        <h2>Order Again</h2>
+        <button class="link-btn" data-nav="account">See All →</button>
+      </div>
+      <div class="h-scroll" id="homeReorder"></div>
+    </div>
+
     <div class="section-head">
       <h2>Shop by Category</h2>
       <button class="link-btn" data-nav="categories">See All →</button>
@@ -82,6 +119,22 @@
     </div>
     <div class="h-scroll" id="homeDeals">
       <div class="skeleton-row"><div class="skel skel-hcard"></div><div class="skel skel-hcard"></div><div class="skel skel-hcard"></div></div>
+    </div>
+
+    <div id="giftPacksWrap" class="hidden">
+      <div class="section-head">
+        <h2>Gift Packs</h2>
+        <button class="link-btn" data-nav="giftpacks">See All →</button>
+      </div>
+      <div class="h-scroll" id="homeGiftPacks"></div>
+    </div>
+
+    <div id="seasonalWrap" class="hidden">
+      <div class="section-head seasonal-head">
+        <h2>Ramzan &amp; Eid Specials</h2>
+        <span class="seasonal-tag">Season Special</span>
+      </div>
+      <div class="h-scroll" id="homeSeasonal"></div>
     </div>
 
     <div class="section-head">
@@ -183,9 +236,14 @@
     <div class="cart-summary hidden" id="cartSummary">
       <div class="sum-row"><span>Subtotal</span><strong id="cartSubtotal">Rs 0</strong></div>
       <div class="sum-row savings hidden" id="cartSavingsRow"><span>You save</span><strong id="cartSavings">Rs 0</strong></div>
+      <div class="free-delivery">
+        <p id="freeDeliveryText">Add Rs 3,000 more for FREE delivery</p>
+        <div class="fd-bar"><div class="fd-fill" id="freeDeliveryFill"></div></div>
+      </div>
       <div class="sum-row total"><span>Total</span><strong id="cartTotal">Rs 0</strong></div>
       <p class="sum-note">Cash on Delivery. Delivery charges confirmed on WhatsApp.</p>
       <button class="btn btn-gold btn-block" id="goCheckoutBtn">Proceed to Checkout</button>
+      <button class="btn btn-ghost btn-block" id="saveMonthlyBtn" style="margin-top:10px">Save to Monthly List</button>
     </div>
   </section>
 
@@ -249,7 +307,15 @@
 
       <div class="cart-summary">
         <div class="sum-row"><span>Items</span><strong id="coItemsCount">0</strong></div>
+        <div class="sum-row" id="coSubtotalRow"><span>Subtotal</span><strong id="coSubtotal">Rs 0</strong></div>
+        <div class="sum-row loyalty-row hidden" id="coLoyaltyRow">
+          <span id="coLoyaltyLabel">Loyalty points</span>
+          <button type="button" class="loyalty-toggle" id="coUsePointsBtn">Use points</button>
+        </div>
+        <div class="sum-row savings hidden" id="coDiscountRow"><span id="coDiscountLabel">Loyalty discount</span><strong id="coDiscount">−Rs 0</strong></div>
         <div class="sum-row total"><span>Total</span><strong id="coTotal">Rs 0</strong></div>
+        <p class="sum-note" id="coLoyaltyNote">Earn 1 point per Rs 100 on every order. 100 points = Rs 50 off.</p>
+        <p class="sum-note" id="coDeliveryNote">Delivery in Hasilpur — delivery charges confirmed on call.</p>
       </div>
 
       <div class="form-error hidden" id="checkoutError"></div>
@@ -271,6 +337,7 @@
         <strong id="successOrderNumber">—</strong>
       </div>
       <p class="success-total" id="successTotal"></p>
+      <div id="successReviews"></div>
       <button class="btn btn-gold btn-block" id="successTrackBtn">Track Order</button>
       <button class="btn btn-ghost btn-block" data-nav="home">Continue Shopping</button>
     </div>
@@ -297,6 +364,14 @@
   <!-- ============ MORE ============ -->
   <section class="screen" id="screen-more">
     <div class="screen-title"><h2>More</h2></div>
+    <button class="profile-card" data-nav="account">
+      <span class="profile-avatar" id="moreAvatar">G</span>
+      <span class="profile-info">
+        <strong id="moreProfileName">My Account</strong>
+        <span id="moreProfileSub">Add your number for faster checkout</span>
+      </span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
     <div class="more-card">
       <div class="more-store">
         <img src="icon.png" alt="" class="more-mark" />
@@ -317,9 +392,20 @@
       <div class="more-row">
         <span>Delivery</span><strong id="moreDeliveryNote">Delivery charges confirmed on WhatsApp</strong>
       </div>
+      <div class="more-row">
+        <span>Delivery Area</span><strong>Delivery in Hasilpur — delivery charges confirmed on call.</strong>
+      </div>
     </div>
+    <button class="more-link" data-nav="account">
+      <span>My Favorites <span class="fav-badge hidden" id="moreFavBadge">0</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
     <button class="more-link" data-nav="track">
       <span>Track Order</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="more-link" data-nav="giftpacks">
+      <span>Gift Packs</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button class="more-link" data-nav="shop">
@@ -334,7 +420,118 @@
       <span>Welcome Tour</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
-    <p class="app-version">App version 1.3.0</p>
+    <p class="app-version">App version 1.5.0</p>
+  </section>
+
+  <!-- ============ MY ACCOUNT ============ -->
+  <section class="screen" id="screen-account">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back
+    </button>
+    <div class="screen-title"><h2>My Account</h2></div>
+
+    <div class="account-card">
+      <div class="profile-head">
+        <span class="profile-avatar lg" id="accountAvatar">G</span>
+        <div>
+          <strong id="accountDisplayName">Guest</strong>
+          <span id="accountDisplayPhone">No number saved yet</span>
+        </div>
+      </div>
+      <form id="profileForm" novalidate>
+        <label class="field">
+          <span>Full name</span>
+          <input type="text" id="accName" placeholder="Your name" autocomplete="name" />
+          <small class="field-error" id="accErrName"></small>
+        </label>
+        <label class="field">
+          <span>Mobile number</span>
+          <input type="tel" id="accPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
+          <small class="field-error" id="accErrPhone"></small>
+        </label>
+        <button type="submit" class="btn btn-gold btn-block">Save Profile</button>
+        <p class="account-note">Saved on this phone only. No account or OTP needed.</p>
+      </form>
+    </div>
+
+    <div class="points-card">
+      <div class="points-left">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6Z"/></svg>
+        <div>
+          <strong id="pointsBalance">0 points</strong>
+          <span id="pointsWorth">Worth Rs 0 off</span>
+        </div>
+      </div>
+      <p>Earn 1 point per Rs 100 on every order. Use 100 points for Rs 50 off at checkout.</p>
+    </div>
+
+    <div class="section-head">
+      <h2>My Addresses</h2>
+      <button class="link-btn" id="addAddressBtn">+ Add Address</button>
+    </div>
+    <div id="addressList"></div>
+
+    <div class="section-head">
+      <h2>My Favorites <span class="fav-badge hidden" id="favBadge">0</span></h2>
+    </div>
+    <div id="favoritesList"></div>
+
+    <div class="section-head">
+      <h2>My Monthly List</h2>
+    </div>
+    <div id="monthlyList"></div>
+
+    <div class="section-head">
+      <h2>My Orders</h2>
+    </div>
+    <div id="orderHistory"></div>
+
+    <div class="section-head">
+      <h2>My Reviews</h2>
+    </div>
+    <div id="myReviews"></div>
+  </section>
+
+  <!-- ============ GIFT PACKS ============ -->
+  <section class="screen" id="screen-giftpacks">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back
+    </button>
+    <div class="screen-title"><h2>Gift Packs</h2></div>
+    <p class="gift-intro">Ready-made packs of our best products — one tap adds everything to your cart.</p>
+    <div id="giftPackList"></div>
+  </section>
+
+  <!-- ============ ADD / EDIT ADDRESS ============ -->
+  <section class="screen" id="screen-address">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back
+    </button>
+    <div class="screen-title"><h2 id="addressFormTitle">Add Address</h2></div>
+    <form id="addressForm" novalidate>
+      <label class="field">
+        <span>Label</span>
+        <input type="text" id="addrLabel" placeholder="Home, Shop…" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Address</span>
+        <textarea id="addrText" rows="2" placeholder="House, street, area"></textarea>
+        <small class="field-error" id="addrErrText"></small>
+      </label>
+      <label class="field">
+        <span>City</span>
+        <input type="text" id="addrCity" value="Hasilpur" autocomplete="address-level2" />
+        <small class="field-error" id="addrErrCity"></small>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="addrDefault" />
+        <span>Set as default address</span>
+      </label>
+      <button type="submit" class="btn btn-gold btn-block">Save Address</button>
+    </form>
   </section>
 
 </main>
@@ -363,6 +560,10 @@
     <span>More</span>
   </button>
 </nav>
+
+<button class="wa-float hidden" id="waFloatBtn" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4ZM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6Zm0-21.6A11.8 11.8 0 0 0 2 18.1L.1 24l6-1.9A11.8 11.8 0 1 0 12 .2Z"/></svg>
+</button>
 
 <div class="toast hidden" id="toast"></div>
 

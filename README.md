@@ -9,7 +9,27 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.1.0 (Android versionCode 2)
+- Version: 1.5.0 (Android versionCode 6)
+
+## v1.5.0 features (all device-saved, no server account)
+
+- **My Account**: name + mobile number + saved addresses (default address),
+  first-time skippable prompt after the welcome tour, checkout prefill.
+- **Order history + Reorder**: past orders with live status, "Order Again",
+  "My Monthly List" (save cart/order, one-tap add-all), Home "Order Again" row.
+- **Loyalty points**: earn 1 point per Rs 100 of order total; redeem
+  100 points = Rs 50 off at checkout (deducted only on successful orders).
+- **Favorites + price-drop alerts**: heart on cards/detail; in-app banner +
+  badge when a favorite's price drops (no push notifications yet).
+- **Reviews**: device-local 1–5 stars + comment (no reviews API exists);
+  averages shown only from real on-device reviews.
+- **Gift Packs**: curated packs from real products; price = exact item sum.
+- **Ramzan & Eid Specials** home section (flag `SEASONAL_SECTION_ENABLED`).
+- **Free delivery threshold**: `FREE_DELIVERY_ABOVE = 3000` in `www/js/app.js`
+  (PLACEHOLDER — owner will change later). Cart shows a progress bar;
+  at/above the threshold checkout shows FREE delivery. Below it, the app
+  shows "Delivery in Hasilpur — delivery charges confirmed on call."
+  (no fee amount or area list invented — owner will supply later).
 
 ## How it works
 
