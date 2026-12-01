@@ -1,0 +1,67 @@
+name: Build iOS
+
+# Manual trigger only — macOS runner minutes are expensive, never on push.
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync Capacitor
+        run: npx cap sync ios
+
+      # Unsigned simulator build — works today with no Apple account.
+      # Proves the iOS project compiles. It is NOT installable on a real iPhone.
+      - name: Build for simulator (unsigned)
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      # --- Signed device / App Store build (after the Apple Developer account) ---
+      # Add these repository secrets once the account exists, then uncomment
+      # the archive + export steps below:
+      #   IOS_CERTIFICATE_BASE64        (base64 of the .p12 distribution certificate)
+      #   IOS_CERTIFICATE_PASSWORD
+      #   IOS_PROVISIONING_PROFILE_BASE64 (base64 of the .mobileprovision file)
+      #   APPLE_TEAM_ID
+      #
+      # - name: Install certificate and provisioning profile
+      #   env:
+      #     CERT_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+      #     CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      #     PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      #   run: |
+      #     echo "$CERT_BASE64" | base64 -d > cert.p12
+      #     security create-keychain -p actions build.keychain
+      #     security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
+      #     mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+      #     echo "$PROFILE_BASE64" | base64 -d > ~/Library/MobileDevice/Provisioning\ Profiles/app.mobileprovision
+      #
+      # - name: Archive and export IPA
+      #   working-directory: ios/App
+      #   run: |
+      #     xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+      #       -archivePath build/App.xcarchive archive
+      #     xcodebuild -exportArchive -archivePath build/App.xcarchive \
+      #       -exportPath build/ipa -exportOptionsPlist ExportOptions.plist
+      #
+      # - name: Upload IPA
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: alkareem-ios-ipa
+      #     path: ios/App/build/ipa/*.ipa

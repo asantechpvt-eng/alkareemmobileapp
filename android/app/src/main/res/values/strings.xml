@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Al-Kareem Cash &amp; Carry</string>
+    <string name="title_activity_main">Al-Kareem Cash &amp; Carry</string>
+    <string name="package_name">com.alkareem.cashcarry</string>
+    <string name="custom_url_scheme">com.alkareem.cashcarry</string>
+</resources>
