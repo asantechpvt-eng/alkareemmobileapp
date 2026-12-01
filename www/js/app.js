@@ -22,8 +22,11 @@ const state = {
   screen: "home",
   stack: [],
   shopCategory: "all",
+  shopBrand: "",
   shopQuery: "",
   shopSort: "featured",
+  bannerIndex: 0,
+  bannerTimer: null,
   detailId: null,
   detailQty: 1,
   fulfilment: "delivery",
@@ -42,8 +45,32 @@ const imgUrl = (p) => {
   if (!src) return null;
   return src.startsWith("http") ? src : API_BASE + src;
 };
+/* Strip the banned phrase from API descriptions before display. */
+const cleanDesc = (s) => String(s || "").replace(/\s*Price on WhatsApp\.?/gi, "").trim();
 const productById = (id) => state.products.find((p) => p.id === id);
 const categoryName = (id) => (state.categories.find((c) => c.id === id) || {}).name || id;
+/* Real discount % from wasPrice/price — never invented. */
+const discountPct = (p) =>
+  isPriced(p) && typeof p.wasPrice === "number" && p.wasPrice > p.price
+    ? Math.round(((p.wasPrice - p.price) / p.wasPrice) * 100)
+    : 0;
+const catProducts = (catId) => state.products.filter((p) => p.category === catId);
+const catMaxOff = (catId) => catProducts(catId).reduce((m, p) => Math.max(m, discountPct(p)), 0);
+/* Representative photo for a category: best discounted product first, then badged, then any with a photo. */
+function catRepProduct(catId) {
+  const list = catProducts(catId).filter((p) => imgUrl(p));
+  if (!list.length) return null;
+  return [...list].sort((a, b) =>
+    discountPct(b) - discountPct(a) || (b.badge ? 1 : 0) - (a.badge ? 1 : 0))[0];
+}
+function catPhotoHtml(catId, name) {
+  const rep = catRepProduct(catId);
+  const url = rep ? imgUrl(rep) : null;
+  const off = catMaxOff(catId);
+  const badge = off > 0 ? `<span class="cat-off">Up to ${off}% OFF</span>` : "";
+  if (!url) return `<div class="cat-photo"><div class="cat-fallback">${esc((name || "?").trim().charAt(0))}</div>${badge}</div>`;
+  return `<div class="cat-photo"><img src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cat-fallback&quot;>${esc((name || "?").trim().charAt(0))}</div>'" />${badge}</div>`;
+}
 
 /* ---------------- Data loading ---------------- */
 async function fetchJson(url, options) {
@@ -151,23 +178,25 @@ function stockHtml(p) {
 
 function actionHtml(p) {
   if (!isPriced(p)) return "";
-  if (!isAvailable(p)) return `<button class="btn btn-ghost btn-add" disabled>Out of Stock</button>`;
+  if (!isAvailable(p)) return `<button class="add-btn" disabled>Out of Stock</button>`;
   const qty = state.cart[p.id] || 0;
   if (qty > 0) {
-    return `<div class="stepper-row"><div class="stepper">
+    return `<div class="stepper">
       <button data-dec="${esc(p.id)}" aria-label="Decrease">−</button>
       <span class="qty">${qty}</span>
       <button data-inc="${esc(p.id)}" aria-label="Increase">+</button>
-    </div></div>`;
+    </div>`;
   }
-  return `<button class="btn btn-gold btn-add" data-add="${esc(p.id)}">Add to Cart</button>`;
+  return `<button class="add-btn" data-add="${esc(p.id)}">ADD +</button>`;
 }
 
 function productCard(p) {
+  const off = discountPct(p);
   return `<article class="p-card">
     <div class="p-img-wrap" data-open="${esc(p.id)}">
       ${imgHtml(p)}
       ${p.badge ? `<span class="p-badge">${esc(p.badge)}</span>` : ""}
+      ${off > 0 ? `<span class="p-off-pill">${off}% OFF</span>` : ""}
     </div>
     <div class="p-body" data-open="${esc(p.id)}">
       <span class="p-name">${esc(p.name)}</span>
@@ -182,28 +211,170 @@ function productCard(p) {
 
 function refreshProductAreas() {
   renderHomeProducts();
+  renderHomeDeals();
+  renderHomeBest();
+  renderHomeCatRows();
   renderShop();
   if (state.screen === "product" && state.detailId) renderDetail();
   if (state.screen === "cart") renderCart();
 }
 
 /* ---------------- Home ---------------- */
+const BANNER_DEFS = [
+  { cat: "rice", headline: "Rice Deals", sub: "Premium Basmati & Steam Rice" },
+  { cat: "tea", headline: "Tapal Danedar", sub: "Pakistan's Favourite Chai" },
+  { cat: "dry-fruits", headline: "Premium Dry Fruits", sub: "Almonds, Cashews & More" },
+];
+function bannerSlides() {
+  const slides = [];
+  for (const def of BANNER_DEFS) {
+    const rep = catRepProduct(def.cat);
+    if (!rep) continue;
+    slides.push({ ...def, photo: imgUrl(rep), off: catMaxOff(def.cat) });
+  }
+  if (slides.length < 2) {
+    // Fallback: top discounted products as slides.
+    const deals = state.products.filter((p) => discountPct(p) > 0 && imgUrl(p))
+      .sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 3);
+    for (const p of deals) {
+      if (slides.some((s) => s.cat === p.category)) continue;
+      slides.push({ cat: p.category, headline: p.name, sub: categoryName(p.category), photo: imgUrl(p), off: discountPct(p) });
+    }
+  }
+  return slides.slice(0, 3);
+}
+function renderBanner() {
+  const slides = bannerSlides();
+  const wrap = $("bannerCarousel");
+  if (!slides.length) {
+    wrap.innerHTML = `<div class="banner-slide"><div class="banner-shade"></div>
+      <div class="banner-content"><h3>Fresh Groceries, Best Prices</h3><p>Cash on Delivery · Hasilpur</p>
+      <button class="banner-cta" data-nav="shop">Shop Now</button></div></div>`;
+    $("bannerDots").innerHTML = "";
+    return;
+  }
+  wrap.innerHTML = slides.map((s) => `
+    <div class="banner-slide">
+      <img class="banner-photo" src="${esc(s.photo)}" alt="${esc(s.headline)}" onerror="this.remove()" />
+      <div class="banner-shade"></div>
+      <div class="banner-content">
+        ${s.off > 0 ? `<span class="banner-off">Up to ${s.off}% OFF</span>` : ""}
+        <h3>${esc(s.headline)}</h3>
+        <p>${esc(s.sub)}</p>
+        <button class="banner-cta" data-category="${esc(s.cat)}">Shop Now</button>
+      </div>
+    </div>`).join("");
+  $("bannerDots").innerHTML = slides.map((_, i) =>
+    `<button data-dot="${i}" class="${i === 0 ? "active" : ""}" aria-label="Banner ${i + 1}"></button>`).join("");
+  state.bannerIndex = 0;
+  startBannerAuto();
+}
+function bannerGo(i) {
+  const wrap = $("bannerCarousel");
+  const slides = wrap.querySelectorAll(".banner-slide");
+  if (!slides.length) return;
+  state.bannerIndex = ((i % slides.length) + slides.length) % slides.length;
+  wrap.scrollTo({ left: state.bannerIndex * wrap.clientWidth, behavior: "smooth" });
+  syncBannerDots();
+}
+function syncBannerDots() {
+  document.querySelectorAll("#bannerDots button").forEach((d, i) =>
+    d.classList.toggle("active", i === state.bannerIndex));
+}
+function startBannerAuto() {
+  clearInterval(state.bannerTimer);
+  state.bannerTimer = setInterval(() => {
+    if (state.screen !== "home") return;
+    bannerGo(state.bannerIndex + 1);
+  }, 4500);
+}
+
 function renderHomeCategories() {
   $("homeCategories").innerHTML = state.categories.map((c) => `
     <button class="cat-chip" data-category="${esc(c.id)}">
-      <span class="cat-ico">${esc((c.name || "?").trim().charAt(0))}</span>
-      <span>${esc(c.name)}</span>
-      <small>${c.count} items</small>
+      ${catPhotoHtml(c.id, c.name)}
+      <span class="cat-label">${esc(c.name)}</span>
     </button>`).join("") || `<p class="empty-sub">No categories yet.</p>`;
 }
-function renderHomeOffers() {
-  $("homeOffers").innerHTML = state.offers.map((o) => `
-    <div class="offer-card">
-      ${o.tag ? `<span class="offer-tag">${esc(o.tag)}</span>` : ""}
-      <strong>${esc(o.title)}</strong>
-      <p>${esc(o.text)}</p>
-    </div>`).join("") || `<p class="empty-sub">No offers right now.</p>`;
+
+function offerCategory(o) {
+  const t = `${o.title || ""} ${o.text || ""}`.toLowerCase();
+  if (t.includes("rice")) return "rice";
+  if (t.includes("tapal") || t.includes("chai") || t.includes("tea")) return "tea";
+  if (t.includes("coca") || t.includes("fanta") || t.includes("juice")) return "beverages";
+  if (t.includes("bottle")) return "drinkware";
+  if (t.includes("mithai") || t.includes("sweet")) return "sweets";
+  const first = state.categories[0];
+  return first ? first.id : "all";
 }
+function renderHomeOffers() {
+  $("homeOffers").innerHTML = state.offers.map((o) => {
+    const catId = offerCategory(o);
+    const rep = catRepProduct(catId);
+    const url = rep ? imgUrl(rep) : null;
+    const photo = url
+      ? `<img src="${esc(url)}" alt="${esc(o.title)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cat-fallback&quot;>${esc((o.title || "?").trim().charAt(0))}</div>'" />`
+      : `<div class="cat-fallback">${esc((o.title || "?").trim().charAt(0))}</div>`;
+    return `<button class="offer-card" data-category="${esc(catId)}">
+      <span class="offer-photo">${photo}</span>
+      <span class="offer-body">
+        ${o.tag ? `<span class="offer-tag">${esc(o.tag)}</span>` : ""}
+        <strong>${esc(o.title)}</strong>
+        <p>${esc(o.text)}</p>
+        <span class="offer-shop">Shop Now →</span>
+      </span>
+    </button>`;
+  }).join("") || `<p class="empty-sub">No offers right now.</p>`;
+}
+
+function renderHomeDeals() {
+  const deals = state.products
+    .filter((p) => discountPct(p) > 0 && isAvailable(p))
+    .sort((a, b) => discountPct(b) - discountPct(a))
+    .slice(0, 8);
+  $("homeDeals").innerHTML = deals.map(productCard).join("") || `<p class="empty-sub">No deals right now.</p>`;
+}
+
+function renderHomeBest() {
+  let best = state.products.filter((p) => p.badge === "Bestseller" && isPriced(p));
+  if (best.length < 4) {
+    const extra = state.products.filter((p) => p.badge && p.badge !== "Bestseller" && isPriced(p) && !best.includes(p));
+    best = [...best, ...extra];
+  }
+  $("homeBest").innerHTML = best.slice(0, 8).map(productCard).join("") || `<p class="empty-sub">No best sellers yet.</p>`;
+}
+
+function renderHomeBrands() {
+  const counts = {};
+  for (const p of state.products) if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1;
+  const brands = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  $("homeBrands").innerHTML = brands.map((b) => `
+    <button class="brand-tile" data-brand="${esc(b)}">
+      <span class="brand-ico">${esc(b.trim().charAt(0))}</span>
+      <span>${esc(b)}</span>
+    </button>`).join("") || `<p class="empty-sub">No brands yet.</p>`;
+}
+
+function renderHomeCatRows() {
+  const preferred = ["rice", "dry-fruits", "spices", "ghee-oil"];
+  let cats = preferred.map((id) => state.categories.find((c) => c.id === id)).filter(Boolean);
+  if (cats.length < 4) {
+    const rest = [...state.categories]
+      .filter((c) => !cats.includes(c))
+      .sort((a, b) => (b.count || 0) - (a.count || 0));
+    cats = [...cats, ...rest].slice(0, 4);
+  }
+  $("homeCatRows").innerHTML = cats.map((c) => {
+    const items = catProducts(c.id).slice(0, 8);
+    if (!items.length) return "";
+    return `<div class="section-head">
+        <h2>${esc(c.name)}</h2>
+        <button class="link-btn" data-category="${esc(c.id)}">See All →</button>
+      </div>
+      <div class="h-scroll">${items.map(productCard).join("")}</div>`;
+  }).join("");
+}
+
 function renderHomeProducts() {
   const featured = state.products.filter((p) => isPriced(p) && isAvailable(p)).slice(0, 8);
   const list = featured.length ? featured : state.products.slice(0, 8);
@@ -214,21 +385,24 @@ function renderHomeProducts() {
 function renderCategories() {
   $("allCategories").innerHTML = state.categories.map((c) => `
     <button class="cat-tile" data-category="${esc(c.id)}">
-      <span class="cat-ico">${esc((c.name || "?").trim().charAt(0))}</span>
+      ${catPhotoHtml(c.id, c.name)}
       <strong>${esc(c.name)}</strong>
-      <small>${c.count} items</small>
     </button>`).join("") || `<p class="empty-sub">No categories yet.</p>`;
 }
 
 /* ---------------- Shop ---------------- */
 function renderShopChips() {
   const chips = [{ id: "all", name: "All" }, ...state.categories];
-  $("shopChips").innerHTML = chips.map((c) => `
+  const brandChip = state.shopBrand
+    ? `<button class="chip brand-chip" data-clear-brand>Brand: ${esc(state.shopBrand)} ✕</button>`
+    : "";
+  $("shopChips").innerHTML = brandChip + chips.map((c) => `
     <button class="chip ${state.shopCategory === c.id ? "active" : ""}" data-shop-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
 }
 function filteredProducts() {
   let list = [...state.products];
   if (state.shopCategory !== "all") list = list.filter((p) => p.category === state.shopCategory);
+  if (state.shopBrand) list = list.filter((p) => p.brand === state.shopBrand);
   const q = state.shopQuery.trim().toLowerCase();
   if (q) {
     list = list.filter((p) =>
@@ -268,7 +442,7 @@ function renderDetail() {
       </div>
       ${priced ? `<div class="detail-price">${priceHtml(p)}</div>` : ""}
       ${stockHtml(p)}
-      ${p.desc ? `<p class="detail-desc">${esc(p.desc)}</p>` : ""}
+      ${cleanDesc(p.desc) ? `<p class="detail-desc">${esc(cleanDesc(p.desc))}</p>` : ""}
       ${priced && available ? `
         <div class="detail-actions">
           <div class="stepper light">
@@ -559,6 +733,14 @@ function openProduct(id) {
 }
 function openCategory(id) {
   state.shopCategory = id;
+  state.shopBrand = "";
+  state.shopQuery = "";
+  $("shopSearch").value = "";
+  navTo("shop");
+}
+function openBrand(brand) {
+  state.shopBrand = brand;
+  state.shopCategory = "all";
   state.shopQuery = "";
   $("shopSearch").value = "";
   navTo("shop");
@@ -589,6 +771,12 @@ function bindEvents() {
     if (back) { goBack(); return; }
     const cat = e.target.closest("[data-category]");
     if (cat) { openCategory(cat.dataset.category); return; }
+    const brand = e.target.closest("[data-brand]");
+    if (brand) { openBrand(brand.dataset.brand); return; }
+    const clearBrand = e.target.closest("[data-clear-brand]");
+    if (clearBrand) { state.shopBrand = ""; renderShop(); return; }
+    const dot = e.target.closest("[data-dot]");
+    if (dot) { bannerGo(Number(dot.dataset.dot)); startBannerAuto(); return; }
     const chip = e.target.closest("[data-shop-cat]");
     if (chip) { state.shopCategory = chip.dataset.shopCat; renderShop(); return; }
     const add = e.target.closest("[data-add]");
@@ -627,6 +815,13 @@ function bindEvents() {
   });
   $("trackForm").addEventListener("submit", trackOrder);
   $("moreWhatsappBtn").addEventListener("click", () => openWhatsapp("Assalam o Alaikum, I have a question about my order."));
+  const carousel = $("bannerCarousel");
+  carousel.addEventListener("scroll", () => {
+    const idx = Math.round(carousel.scrollLeft / Math.max(1, carousel.clientWidth));
+    if (idx !== state.bannerIndex) { state.bannerIndex = idx; syncBannerDots(); }
+  }, { passive: true });
+  carousel.addEventListener("touchstart", () => clearInterval(state.bannerTimer), { passive: true });
+  carousel.addEventListener("touchend", () => startBannerAuto(), { passive: true });
   window.addEventListener("resize", syncHeaderHeight);
 }
 
@@ -636,9 +831,14 @@ async function init() {
   updateCartBadges();
   syncHeaderHeight();
   await loadData();
+  renderBanner();
   renderHomeCategories();
+  renderHomeDeals();
   renderHomeOffers();
+  renderHomeBest();
+  renderHomeBrands();
   renderHomeProducts();
+  renderHomeCatRows();
   renderCategories();
   renderShop();
   renderMore();
