@@ -1,8 +1,10 @@
 name: Build Android
 
-# Manual trigger only — free Actions minutes are not spent on every push.
+# Runs on push to main (public repo — Actions minutes free) + manual trigger.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   build-android:
