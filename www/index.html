@@ -7,6 +7,9 @@
 <title>Al-Kareem Cash &amp; Carry</title>
 <link rel="icon" href="icon.png" />
 <link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
@@ -15,13 +18,13 @@
 <div id="splash" class="splash">
   <img class="splash-mark" src="icon.png" alt="Al-Kareem Cash &amp; Carry" />
   <h1>Al-Kareem Cash &amp; Carry</h1>
-  <p>Quality Products, Best Prices — Hasilpur</p>
+  <p data-i18n="splashTagline">Quality Products, Best Prices — Hasilpur</p>
   <div class="splash-spinner" aria-hidden="true"></div>
 </div>
 
 <!-- Onboarding (first open only) -->
 <div id="onboarding" class="onboarding hidden" role="dialog" aria-label="Welcome tour">
-  <button class="onboard-skip" id="onboardSkip">Skip</button>
+  <button class="onboard-skip" id="onboardSkip" data-i18n="skip">Skip</button>
   <div class="onboard-track" id="onboardTrack"></div>
   <div class="onboard-footer">
     <div class="onboard-dots" id="onboardDots"></div>
@@ -35,19 +38,19 @@
     <div class="prompt-avatar" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </div>
-    <h3>Add your number for faster checkout</h3>
-    <p>Saved on this phone only — no account, no OTP. Your name, number and address fill in automatically next time.</p>
+    <h3 data-i18n="promptTitle">Add your number for faster checkout</h3>
+    <p data-i18n="promptSub">Saved on this phone only — no account, no OTP. Your name, number and address fill in automatically next time.</p>
     <label class="field">
-      <span>Full name</span>
-      <input type="text" id="promptName" placeholder="Your name" autocomplete="name" />
+      <span data-i18n="fullName">Full name</span>
+      <input type="text" id="promptName" placeholder="Your name" data-i18n-ph="yourName" autocomplete="name" />
     </label>
     <label class="field">
-      <span>Mobile number</span>
+      <span data-i18n="mobileNumber">Mobile number</span>
       <input type="tel" id="promptPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
       <small class="field-error" id="promptErrPhone"></small>
     </label>
-    <button class="btn btn-gold btn-block" id="promptSaveBtn">Save</button>
-    <button class="btn btn-ghost btn-block" id="promptSkipBtn">Skip</button>
+    <button class="btn btn-gold btn-block" id="promptSaveBtn" data-i18n="save">Save</button>
+    <button class="btn btn-ghost btn-block" id="promptSkipBtn" data-i18n="skip">Skip</button>
   </div>
 </div>
 
@@ -61,20 +64,29 @@
         <span class="brand-loc">Hasilpur</span>
       </div>
     </div>
-    <button class="icon-btn" id="headerCartBtn" aria-label="Cart">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-      <span class="cart-badge hidden" id="headerCartBadge">0</span>
-    </button>
+    <span class="header-actions">
+      <button class="icon-btn" id="bellBtn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="cart-badge hidden" id="bellBadge">0</span>
+      </button>
+      <button class="icon-btn" id="headerCartBtn" aria-label="Cart">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge hidden" id="headerCartBadge">0</span>
+      </button>
+    </span>
   </div>
   <div class="search-row">
     <div class="search-box" id="searchBox">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <span>Search products, brands…</span>
+      <span data-i18n="searchPlaceholder">Search products, brands…</span>
+      <button class="mic-btn" id="homeMicBtn" aria-label="Voice search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+      </button>
     </div>
   </div>
   <div class="delivery-strip" id="deliveryStrip">
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-    <span id="deliveryStripText">Delivery in Hasilpur · Cash on Delivery · 7am–11pm</span>
+    <span id="deliveryStripText" data-i18n="deliveryStrip">Delivery in Hasilpur · Cash on Delivery · 7am–11pm</span>
   </div>
   <div class="announcement hidden" id="announcement"></div>
 </header>
@@ -92,6 +104,14 @@
 
     <div id="priceDropAlerts"></div>
 
+    <div class="monthly-banner hidden" id="monthlyBanner">
+      <div class="mb-text">
+        <strong data-i18n="monthlyReadyTitle">Your monthly list is ready — order now</strong>
+        <span data-i18n="monthlyReadySub">Your monthly rashan list is due. One tap adds everything.</span>
+      </div>
+      <button class="btn btn-gold" id="monthlyBannerBtn" data-i18n="orderNow">Order Now</button>
+    </div>
+
     <button class="loyalty-strip" data-nav="account" id="loyaltyStrip">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6Z"/></svg>
       <span id="loyaltyStripText">Loyalty Points: 0 · Earn 1 point per Rs 100 · 100 points = Rs 50 off</span>
@@ -99,23 +119,23 @@
 
     <div id="homeReorderWrap" class="hidden">
       <div class="section-head">
-        <h2>Order Again</h2>
-        <button class="link-btn" data-nav="account">See All →</button>
+        <h2 data-i18n="orderAgain">Order Again</h2>
+        <button class="link-btn" data-nav="account" data-i18n="seeAll">See All →</button>
       </div>
       <div class="h-scroll" id="homeReorder"></div>
     </div>
 
     <div class="section-head">
-      <h2>Shop by Category</h2>
-      <button class="link-btn" data-nav="categories">See All →</button>
+      <h2 data-i18n="shopByCategory">Shop by Category</h2>
+      <button class="link-btn" data-nav="categories" data-i18n="seeAll">See All →</button>
     </div>
     <div class="cat-scroll" id="homeCategories">
       <div class="skeleton-row"><div class="skel skel-cat"></div><div class="skel skel-cat"></div><div class="skel skel-cat"></div><div class="skel skel-cat"></div></div>
     </div>
 
     <div class="section-head">
-      <h2>Deals of the Day</h2>
-      <button class="link-btn" data-nav="shop">See All →</button>
+      <h2 data-i18n="dealsOfDay">Deals of the Day</h2>
+      <button class="link-btn" data-nav="shop" data-i18n="seeAll">See All →</button>
     </div>
     <div class="h-scroll" id="homeDeals">
       <div class="skeleton-row"><div class="skel skel-hcard"></div><div class="skel skel-hcard"></div><div class="skel skel-hcard"></div></div>
@@ -123,45 +143,46 @@
 
     <div id="giftPacksWrap" class="hidden">
       <div class="section-head">
-        <h2>Gift Packs</h2>
-        <button class="link-btn" data-nav="giftpacks">See All →</button>
+        <h2 data-i18n="giftPacks">Gift Packs</h2>
+        <button class="link-btn" data-nav="giftpacks" data-i18n="seeAll">See All →</button>
       </div>
       <div class="h-scroll" id="homeGiftPacks"></div>
     </div>
 
     <div id="seasonalWrap" class="hidden">
       <div class="section-head seasonal-head">
-        <h2>Ramzan &amp; Eid Specials</h2>
-        <span class="seasonal-tag">Season Special</span>
+        <h2 data-i18n="ramzanEid">Ramzan &amp; Eid Specials</h2>
+        <span class="seasonal-tag" data-i18n="seasonSpecial">Season Special</span>
       </div>
       <div class="h-scroll" id="homeSeasonal"></div>
     </div>
 
     <div class="section-head">
-      <h2>Today's Offers</h2>
+      <h2 data-i18n="todaysOffers">Today's Offers</h2>
+      <button class="link-btn" data-nav="coupons" data-i18n="seeAll">See All →</button>
     </div>
     <div class="offers-scroll" id="homeOffers">
       <div class="skeleton-row"><div class="skel skel-offer"></div><div class="skel skel-offer"></div></div>
     </div>
 
     <div class="section-head">
-      <h2>Best Sellers</h2>
-      <button class="link-btn" data-nav="shop">See All →</button>
+      <h2 data-i18n="bestSellers">Best Sellers</h2>
+      <button class="link-btn" data-nav="shop" data-i18n="seeAll">See All →</button>
     </div>
     <div class="h-scroll" id="homeBest">
       <div class="skeleton-row"><div class="skel skel-hcard"></div><div class="skel skel-hcard"></div><div class="skel skel-hcard"></div></div>
     </div>
 
     <div class="section-head">
-      <h2>Shop by Brand</h2>
+      <h2 data-i18n="shopByBrand">Shop by Brand</h2>
     </div>
     <div class="brand-scroll" id="homeBrands">
       <div class="skeleton-row"><div class="skel skel-brand"></div><div class="skel skel-brand"></div><div class="skel skel-brand"></div></div>
     </div>
 
     <div class="section-head">
-      <h2>Popular Products</h2>
-      <button class="link-btn" data-nav="shop">See All →</button>
+      <h2 data-i18n="popularProducts">Popular Products</h2>
+      <button class="link-btn" data-nav="shop" data-i18n="seeAll">See All →</button>
     </div>
     <div class="product-grid" id="homeProducts">
       <div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>
@@ -172,22 +193,22 @@
     <div class="trust-strip">
       <div class="trust-item">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-        <span>Cash on Delivery</span>
+        <span data-i18n="cashOnDelivery">Cash on Delivery</span>
       </div>
       <div class="trust-item">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-        <span>Easy Ordering</span>
+        <span data-i18n="easyOrdering">Easy Ordering</span>
       </div>
       <div class="trust-item">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-        <span>Home Delivery in Hasilpur</span>
+        <span data-i18n="homeDelivery">Home Delivery in Hasilpur</span>
       </div>
     </div>
   </section>
 
   <!-- ============ CATEGORIES ============ -->
   <section class="screen" id="screen-categories">
-    <div class="screen-title"><h2>Categories</h2></div>
+    <div class="screen-title"><h2 data-i18n="categories">Categories</h2></div>
     <div class="cat-grid" id="allCategories">
       <div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>
     </div>
@@ -198,20 +219,23 @@
     <div class="shop-tools">
       <div class="search-input-wrap">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" id="shopSearch" placeholder="Search products, brands…" autocomplete="off" />
+        <input type="search" id="shopSearch" placeholder="Search products, brands…" data-i18n-ph="searchPlaceholder" autocomplete="off" />
+        <button class="mic-btn" id="micBtn" aria-label="Voice search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+        </button>
       </div>
       <select id="shopSort" aria-label="Sort products">
-        <option value="featured">Featured</option>
-        <option value="price-asc">Price: Low to High</option>
-        <option value="price-desc">Price: High to Low</option>
-        <option value="name">Name: A to Z</option>
+        <option value="featured" data-i18n="featured">Featured</option>
+        <option value="price-asc" data-i18n="priceLowHigh">Price: Low to High</option>
+        <option value="price-desc" data-i18n="priceHighLow">Price: High to Low</option>
+        <option value="name" data-i18n="nameAZ">Name: A to Z</option>
       </select>
     </div>
     <div class="chip-scroll" id="shopChips"></div>
     <div class="product-grid" id="shopProducts"></div>
     <div class="empty-state hidden" id="shopEmpty">
-      <p class="empty-title">No products found</p>
-      <p class="empty-sub">Try a different search or category.</p>
+      <p class="empty-title" data-i18n="noProductsFound">No products found</p>
+      <p class="empty-sub" data-i18n="tryDifferent">Try a different search or category.</p>
     </div>
   </section>
 
@@ -219,31 +243,31 @@
   <section class="screen" id="screen-product">
     <button class="back-btn" data-back>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Back
+      <span data-i18n="back">Back</span>
     </button>
     <div id="productDetail"></div>
   </section>
 
   <!-- ============ CART ============ -->
   <section class="screen" id="screen-cart">
-    <div class="screen-title"><h2>Your Cart</h2></div>
+    <div class="screen-title"><h2 data-i18n="yourCart">Your Cart</h2></div>
     <div id="cartItems"></div>
     <div class="empty-state hidden" id="cartEmpty">
-      <p class="empty-title">Your cart is empty</p>
-      <p class="empty-sub">Add products from the store to get started.</p>
-      <button class="btn btn-gold" data-nav="shop">Start Shopping</button>
+      <p class="empty-title" data-i18n="cartEmpty">Your cart is empty</p>
+      <p class="empty-sub" data-i18n="cartEmptySub">Add products from the store to get started.</p>
+      <button class="btn btn-gold" data-nav="shop" data-i18n="startShopping">Start Shopping</button>
     </div>
     <div class="cart-summary hidden" id="cartSummary">
-      <div class="sum-row"><span>Subtotal</span><strong id="cartSubtotal">Rs 0</strong></div>
-      <div class="sum-row savings hidden" id="cartSavingsRow"><span>You save</span><strong id="cartSavings">Rs 0</strong></div>
+      <div class="sum-row"><span data-i18n="subtotal">Subtotal</span><strong id="cartSubtotal">Rs 0</strong></div>
+      <div class="sum-row savings hidden" id="cartSavingsRow"><span data-i18n="youSave">You save</span><strong id="cartSavings">Rs 0</strong></div>
       <div class="free-delivery">
         <p id="freeDeliveryText">Add Rs 3,000 more for FREE delivery</p>
         <div class="fd-bar"><div class="fd-fill" id="freeDeliveryFill"></div></div>
       </div>
-      <div class="sum-row total"><span>Total</span><strong id="cartTotal">Rs 0</strong></div>
-      <p class="sum-note">Cash on Delivery. Delivery charges confirmed on WhatsApp.</p>
-      <button class="btn btn-gold btn-block" id="goCheckoutBtn">Proceed to Checkout</button>
-      <button class="btn btn-ghost btn-block" id="saveMonthlyBtn" style="margin-top:10px">Save to Monthly List</button>
+      <div class="sum-row total"><span data-i18n="total">Total</span><strong id="cartTotal">Rs 0</strong></div>
+      <p class="sum-note" data-i18n="cartCodNote">Cash on Delivery. Delivery charges confirmed on WhatsApp.</p>
+      <button class="btn btn-gold btn-block" id="goCheckoutBtn" data-i18n="proceedCheckout">Proceed to Checkout</button>
+      <button class="btn btn-ghost btn-block" id="saveMonthlyBtn" style="margin-top:10px" data-i18n="saveMonthly">Save to Monthly List</button>
     </div>
   </section>
 
@@ -251,37 +275,37 @@
   <section class="screen" id="screen-checkout">
     <button class="back-btn" data-back>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Back
+      <span data-i18n="back">Back</span>
     </button>
-    <div class="screen-title"><h2>Checkout</h2></div>
+    <div class="screen-title"><h2 data-i18n="checkout">Checkout</h2></div>
     <form id="checkoutForm" novalidate>
       <label class="field">
-        <span>Full name</span>
-        <input type="text" id="coName" placeholder="Your name" autocomplete="name" />
+        <span data-i18n="fullName">Full name</span>
+        <input type="text" id="coName" placeholder="Your name" data-i18n-ph="yourName" autocomplete="name" />
         <small class="field-error" id="errName"></small>
       </label>
       <label class="field">
-        <span>Mobile number</span>
+        <span data-i18n="mobileNumber">Mobile number</span>
         <input type="tel" id="coPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
         <small class="field-error" id="errPhone"></small>
       </label>
 
       <div class="field">
-        <span>Delivery or Pickup</span>
+        <span data-i18n="deliveryOrPickup">Delivery or Pickup</span>
         <div class="segmented" id="fulfilmentSeg">
-          <button type="button" class="seg-btn active" data-fulfilment="delivery">Delivery</button>
-          <button type="button" class="seg-btn" data-fulfilment="pickup">Pickup</button>
+          <button type="button" class="seg-btn active" data-fulfilment="delivery" data-i18n="delivery">Delivery</button>
+          <button type="button" class="seg-btn" data-fulfilment="pickup" data-i18n="pickup">Pickup</button>
         </div>
       </div>
 
       <div id="deliveryFields">
         <label class="field">
-          <span>Delivery address</span>
-          <textarea id="coAddress" rows="2" placeholder="House, street, area"></textarea>
+          <span data-i18n="deliveryAddress">Delivery address</span>
+          <textarea id="coAddress" rows="2" placeholder="House, street, area" data-i18n-ph="addressPlaceholder"></textarea>
           <small class="field-error" id="errAddress"></small>
         </label>
         <label class="field">
-          <span>City</span>
+          <span data-i18n="city">City</span>
           <input type="text" id="coCity" value="Hasilpur" autocomplete="address-level2" />
           <small class="field-error" id="errCity"></small>
         </label>
@@ -289,38 +313,59 @@
 
       <div id="pickupFields" class="hidden">
         <label class="field">
-          <span>Pickup branch</span>
+          <span data-i18n="pickupBranch">Pickup branch</span>
           <select id="coBranch"></select>
           <small class="field-error" id="errBranch"></small>
         </label>
       </div>
 
+      <div class="field" id="slotFields">
+        <span data-i18n="deliveryTime">Delivery time</span>
+        <div class="segmented" id="slotDaySeg">
+          <button type="button" class="seg-btn active" data-slot-day="today" data-i18n="today">Today</button>
+          <button type="button" class="seg-btn" data-slot-day="tomorrow" data-i18n="tomorrow">Tomorrow</button>
+        </div>
+        <div class="slot-chips" id="slotChips"></div>
+      </div>
+
       <label class="field">
-        <span>Order notes (optional)</span>
-        <textarea id="coNotes" rows="2" placeholder="Any note for the store"></textarea>
+        <span data-i18n="orderNotes">Order notes (optional)</span>
+        <textarea id="coNotes" rows="2" placeholder="Any note for the store" data-i18n-ph="notesPlaceholder"></textarea>
       </label>
 
-      <div class="pay-row">
-        <span>Payment</span>
-        <strong>Cash on Delivery</strong>
+      <div class="field">
+        <span data-i18n="payment">Payment</span>
+        <div class="payment-options" id="paymentOptions"></div>
+        <p class="payment-note hidden" id="paymentNote"></p>
+      </div>
+
+      <div class="field">
+        <span data-i18n="coupon">Coupon code</span>
+        <div class="coupon-box">
+          <input type="text" id="couponInput" placeholder="Enter coupon code" data-i18n-ph="couponPlaceholder" autocomplete="off" />
+          <button type="button" class="btn btn-gold" id="couponApplyBtn" data-i18n="apply">Apply</button>
+          <button type="button" class="btn btn-ghost" id="couponRemoveBtn" data-i18n="remove">Remove</button>
+        </div>
+        <p class="coupon-msg" id="couponMsg"></p>
       </div>
 
       <div class="cart-summary">
-        <div class="sum-row"><span>Items</span><strong id="coItemsCount">0</strong></div>
-        <div class="sum-row" id="coSubtotalRow"><span>Subtotal</span><strong id="coSubtotal">Rs 0</strong></div>
+        <div class="sum-row"><span data-i18n="items">Items</span><strong id="coItemsCount">0</strong></div>
+        <div class="sum-row" id="coSubtotalRow"><span data-i18n="subtotal">Subtotal</span><strong id="coSubtotal">Rs 0</strong></div>
         <div class="sum-row loyalty-row hidden" id="coLoyaltyRow">
           <span id="coLoyaltyLabel">Loyalty points</span>
           <button type="button" class="loyalty-toggle" id="coUsePointsBtn">Use points</button>
         </div>
         <div class="sum-row savings hidden" id="coDiscountRow"><span id="coDiscountLabel">Loyalty discount</span><strong id="coDiscount">−Rs 0</strong></div>
-        <div class="sum-row total"><span>Total</span><strong id="coTotal">Rs 0</strong></div>
-        <p class="sum-note" id="coLoyaltyNote">Earn 1 point per Rs 100 on every order. 100 points = Rs 50 off.</p>
+        <div class="sum-row savings hidden" id="coCouponRow"><span id="coCouponLabel">Coupon discount</span><strong id="coCouponDiscount">−Rs 0</strong></div>
+        <div class="sum-row total"><span data-i18n="total">Total</span><strong id="coTotal">Rs 0</strong></div>
+        <p class="sum-note" id="coLoyaltyNote" data-i18n="earnNote">Earn 1 point per Rs 100 on every order. 100 points = Rs 50 off.</p>
         <p class="sum-note" id="coDeliveryNote">Delivery in Hasilpur — delivery charges confirmed on call.</p>
       </div>
 
       <div class="form-error hidden" id="checkoutError"></div>
-      <button type="submit" class="btn btn-gold btn-block" id="placeOrderBtn">Place Order</button>
-      <button type="button" class="btn btn-whatsapp btn-block" id="whatsappOrderBtn">Order on WhatsApp</button>
+      <button type="submit" class="btn btn-gold btn-block" id="placeOrderBtn" data-i18n="placeOrder">Place Order</button>
+      <button type="button" class="btn btn-whatsapp btn-block" id="whatsappOrderBtn" data-i18n="orderWhatsapp">Order on WhatsApp</button>
     </form>
   </section>
 
@@ -330,40 +375,40 @@
       <div class="success-check">
         <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
-      <h2>Order Placed</h2>
-      <p class="success-sub">Thank you. The store will confirm your order shortly.</p>
+      <h2 data-i18n="orderPlaced">Order Placed</h2>
+      <p class="success-sub" data-i18n="thankYou">Thank you. The store will confirm your order shortly.</p>
       <div class="order-number-box">
-        <span>Order number</span>
+        <span data-i18n="orderNumber">Order number</span>
         <strong id="successOrderNumber">—</strong>
       </div>
       <p class="success-total" id="successTotal"></p>
       <div id="successReviews"></div>
-      <button class="btn btn-gold btn-block" id="successTrackBtn">Track Order</button>
-      <button class="btn btn-ghost btn-block" data-nav="home">Continue Shopping</button>
+      <button class="btn btn-gold btn-block" id="successTrackBtn" data-i18n="trackOrderBtn">Track Order</button>
+      <button class="btn btn-ghost btn-block" data-nav="home" data-i18n="continueShopping">Continue Shopping</button>
     </div>
   </section>
 
   <!-- ============ TRACK ORDER ============ -->
   <section class="screen" id="screen-track">
-    <div class="screen-title"><h2>Track Order</h2></div>
+    <div class="screen-title"><h2 data-i18n="trackOrder">Track Order</h2></div>
     <form id="trackForm" novalidate>
       <label class="field">
-        <span>Order number</span>
-        <input type="text" id="trackNumber" placeholder="AK-20261202-001" autocomplete="off" />
+        <span data-i18n="orderNumber">Order number</span>
+        <input type="text" id="trackNumber" placeholder="AK-20261202-001" data-i18n-ph="orderNumberPh" autocomplete="off" />
       </label>
       <label class="field">
-        <span>Mobile number</span>
+        <span data-i18n="mobileNumber">Mobile number</span>
         <input type="tel" id="trackPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
       </label>
       <div class="form-error hidden" id="trackError"></div>
-      <button type="submit" class="btn btn-gold btn-block" id="trackBtn">Track</button>
+      <button type="submit" class="btn btn-gold btn-block" id="trackBtn" data-i18n="track">Track</button>
     </form>
     <div id="trackResult"></div>
   </section>
 
   <!-- ============ MORE ============ -->
   <section class="screen" id="screen-more">
-    <div class="screen-title"><h2>More</h2></div>
+    <div class="screen-title"><h2 data-i18n="more">More</h2></div>
     <button class="profile-card" data-nav="account">
       <span class="profile-avatar" id="moreAvatar">G</span>
       <span class="profile-info">
@@ -381,55 +426,84 @@
         </div>
       </div>
       <div class="more-row">
-        <span>Branch 1</span><strong id="moreBranch1">62/F Chunawala Road, Hasilpur</strong>
+        <span data-i18n="branch1">Branch 1</span><strong id="moreBranch1">62/F Chunawala Road, Hasilpur</strong>
       </div>
       <div class="more-row">
-        <span>Branch 2</span><strong id="moreBranch2">Vehari Road, Old Hasilpur</strong>
+        <span data-i18n="branch2">Branch 2</span><strong id="moreBranch2">Vehari Road, Old Hasilpur</strong>
       </div>
       <div class="more-row">
-        <span>Phone</span><strong id="morePhones">0300-8852041 · 0321-8852041</strong>
+        <span data-i18n="phone">Phone</span><strong id="morePhones">0300-8852041 · 0321-8852041</strong>
       </div>
       <div class="more-row">
-        <span>Delivery</span><strong id="moreDeliveryNote">Delivery charges confirmed on WhatsApp</strong>
+        <span data-i18n="deliveryLabel">Delivery</span><strong id="moreDeliveryNote">Delivery charges confirmed on WhatsApp</strong>
       </div>
       <div class="more-row">
-        <span>Delivery Area</span><strong>Delivery in Hasilpur — delivery charges confirmed on call.</strong>
+        <span data-i18n="deliveryArea">Delivery Area</span><strong data-i18n="deliveryAreaValue">Delivery in Hasilpur — delivery charges confirmed on call.</strong>
       </div>
     </div>
+    <div class="more-settings">
+      <div class="field">
+        <span data-i18n="language">Language</span>
+        <div class="segmented" id="langSeg">
+          <button type="button" class="seg-btn active" data-lang="en">English</button>
+          <button type="button" class="seg-btn" data-lang="ur">اردو</button>
+        </div>
+      </div>
+      <div class="field">
+        <span data-i18n="theme">Theme</span>
+        <div class="segmented" id="themeSeg">
+          <button type="button" class="seg-btn active" data-theme="light" data-i18n="light">Light</button>
+          <button type="button" class="seg-btn" data-theme="dark" data-i18n="dark">Dark</button>
+          <button type="button" class="seg-btn" data-theme="system" data-i18n="system">System</button>
+        </div>
+      </div>
+    </div>
+    <button class="more-link" data-nav="notifications">
+      <span data-i18n="notifications">Notifications</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
     <button class="more-link" data-nav="account">
-      <span>My Favorites <span class="fav-badge hidden" id="moreFavBadge">0</span></span>
+      <span><span data-i18n="myFavorites">My Favorites</span> <span class="fav-badge hidden" id="moreFavBadge">0</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="more-link" data-nav="khata">
+      <span data-i18n="myKhata">My Khata</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="more-link" data-nav="coupons">
+      <span data-i18n="offersCoupons">Offers &amp; Coupons</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button class="more-link" data-nav="track">
-      <span>Track Order</span>
+      <span data-i18n="trackOrder">Track Order</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button class="more-link" data-nav="giftpacks">
-      <span>Gift Packs</span>
+      <span data-i18n="giftPacksLink">Gift Packs</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button class="more-link" data-nav="shop">
-      <span>Shop All Products</span>
+      <span data-i18n="shopAllProducts">Shop All Products</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button class="more-link" id="moreWhatsappBtn">
-      <span>Chat on WhatsApp</span>
+      <span data-i18n="chatWhatsapp">Chat on WhatsApp</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button class="more-link" id="moreTourBtn">
-      <span>Welcome Tour</span>
+      <span data-i18n="welcomeTour">Welcome Tour</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
-    <p class="app-version">App version 1.5.0</p>
+    <p class="app-version" id="appVersion">App version 1.6.0</p>
   </section>
 
   <!-- ============ MY ACCOUNT ============ -->
   <section class="screen" id="screen-account">
     <button class="back-btn" data-back>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Back
+      <span data-i18n="back">Back</span>
     </button>
-    <div class="screen-title"><h2>My Account</h2></div>
+    <div class="screen-title"><h2 data-i18n="myAccount">My Account</h2></div>
 
     <div class="account-card">
       <div class="profile-head">
@@ -441,17 +515,17 @@
       </div>
       <form id="profileForm" novalidate>
         <label class="field">
-          <span>Full name</span>
-          <input type="text" id="accName" placeholder="Your name" autocomplete="name" />
+          <span data-i18n="fullName">Full name</span>
+          <input type="text" id="accName" placeholder="Your name" data-i18n-ph="yourName" autocomplete="name" />
           <small class="field-error" id="accErrName"></small>
         </label>
         <label class="field">
-          <span>Mobile number</span>
+          <span data-i18n="mobileNumber">Mobile number</span>
           <input type="tel" id="accPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
           <small class="field-error" id="accErrPhone"></small>
         </label>
-        <button type="submit" class="btn btn-gold btn-block">Save Profile</button>
-        <p class="account-note">Saved on this phone only. No account or OTP needed.</p>
+        <button type="submit" class="btn btn-gold btn-block" data-i18n="saveProfile">Save Profile</button>
+        <p class="account-note" data-i18n="savedOnPhone">Saved on this phone only. No account or OTP needed.</p>
       </form>
     </div>
 
@@ -463,32 +537,32 @@
           <span id="pointsWorth">Worth Rs 0 off</span>
         </div>
       </div>
-      <p>Earn 1 point per Rs 100 on every order. Use 100 points for Rs 50 off at checkout.</p>
+      <p data-i18n="earnPointsNote">Earn 1 point per Rs 100 on every order. Use 100 points for Rs 50 off at checkout.</p>
     </div>
 
     <div class="section-head">
-      <h2>My Addresses</h2>
-      <button class="link-btn" id="addAddressBtn">+ Add Address</button>
+      <h2 data-i18n="myAddresses">My Addresses</h2>
+      <button class="link-btn" id="addAddressBtn" data-i18n="addAddress">+ Add Address</button>
     </div>
     <div id="addressList"></div>
 
     <div class="section-head">
-      <h2>My Favorites <span class="fav-badge hidden" id="favBadge">0</span></h2>
+      <h2><span data-i18n="myFavorites">My Favorites</span> <span class="fav-badge hidden" id="favBadge">0</span></h2>
     </div>
     <div id="favoritesList"></div>
 
     <div class="section-head">
-      <h2>My Monthly List</h2>
+      <h2 data-i18n="myMonthlyList">My Monthly List</h2>
     </div>
     <div id="monthlyList"></div>
 
     <div class="section-head">
-      <h2>My Orders</h2>
+      <h2 data-i18n="myOrders">My Orders</h2>
     </div>
     <div id="orderHistory"></div>
 
     <div class="section-head">
-      <h2>My Reviews</h2>
+      <h2 data-i18n="myReviews">My Reviews</h2>
     </div>
     <div id="myReviews"></div>
   </section>
@@ -497,10 +571,10 @@
   <section class="screen" id="screen-giftpacks">
     <button class="back-btn" data-back>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Back
+      <span data-i18n="back">Back</span>
     </button>
-    <div class="screen-title"><h2>Gift Packs</h2></div>
-    <p class="gift-intro">Ready-made packs of our best products — one tap adds everything to your cart.</p>
+    <div class="screen-title"><h2 data-i18n="giftPacks">Gift Packs</h2></div>
+    <p class="gift-intro" data-i18n="giftIntro">Ready-made packs of our best products — one tap adds everything to your cart.</p>
     <div id="giftPackList"></div>
   </section>
 
@@ -508,30 +582,69 @@
   <section class="screen" id="screen-address">
     <button class="back-btn" data-back>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Back
+      <span data-i18n="back">Back</span>
     </button>
     <div class="screen-title"><h2 id="addressFormTitle">Add Address</h2></div>
     <form id="addressForm" novalidate>
       <label class="field">
-        <span>Label</span>
-        <input type="text" id="addrLabel" placeholder="Home, Shop…" autocomplete="off" />
+        <span data-i18n="label">Label</span>
+        <input type="text" id="addrLabel" placeholder="Home, Shop…" data-i18n-ph="labelPh" autocomplete="off" />
       </label>
       <label class="field">
-        <span>Address</span>
-        <textarea id="addrText" rows="2" placeholder="House, street, area"></textarea>
+        <span data-i18n="address">Address</span>
+        <textarea id="addrText" rows="2" placeholder="House, street, area" data-i18n-ph="addressPlaceholder"></textarea>
         <small class="field-error" id="addrErrText"></small>
       </label>
       <label class="field">
-        <span>City</span>
+        <span data-i18n="city">City</span>
         <input type="text" id="addrCity" value="Hasilpur" autocomplete="address-level2" />
         <small class="field-error" id="addrErrCity"></small>
       </label>
       <label class="check-row">
         <input type="checkbox" id="addrDefault" />
-        <span>Set as default address</span>
+        <span data-i18n="setDefaultAddr">Set as default address</span>
       </label>
-      <button type="submit" class="btn btn-gold btn-block">Save Address</button>
+      <button type="submit" class="btn btn-gold btn-block" data-i18n="saveAddress">Save Address</button>
     </form>
+  </section>
+
+  <!-- ============ NOTIFICATIONS ============ -->
+  <section class="screen" id="screen-notifications">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span data-i18n="back">Back</span>
+    </button>
+    <div class="section-head">
+      <h2 data-i18n="notificationsTitle">Notifications</h2>
+      <button class="link-btn" id="markAllReadBtn" data-i18n="markAllRead">Mark all read</button>
+    </div>
+    <div id="notificationList"></div>
+  </section>
+
+  <!-- ============ OFFERS & COUPONS ============ -->
+  <section class="screen" id="screen-coupons">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span data-i18n="back">Back</span>
+    </button>
+    <div class="screen-title"><h2 data-i18n="couponsTitle">Offers &amp; Coupons</h2></div>
+    <p class="gift-intro" data-i18n="couponsIntro">Today's offers from the store. Have a coupon code? Apply it at checkout to get your discount.</p>
+    <div id="couponList"></div>
+  </section>
+
+  <!-- ============ MY KHATA ============ -->
+  <section class="screen" id="screen-khata">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span data-i18n="back">Back</span>
+    </button>
+    <div class="screen-title"><h2 data-i18n="khataTitle">My Khata</h2></div>
+    <div class="khata-balance-card">
+      <span data-i18n="khataBalance">Total outstanding</span>
+      <strong id="khataBalance">Rs 0</strong>
+      <p data-i18n="khataNote">Khata is confirmed by the store.</p>
+    </div>
+    <div id="khataList"></div>
   </section>
 
 </main>
@@ -540,24 +653,24 @@
 <nav class="tab-bar" id="tabBar">
   <button class="tab active" data-nav="home">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-    <span>Home</span>
+    <span data-i18n="home">Home</span>
   </button>
   <button class="tab" data-nav="categories">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-    <span>Categories</span>
+    <span data-i18n="categories">Categories</span>
   </button>
   <button class="tab" data-nav="cart">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-    <span>Cart</span>
+    <span data-i18n="cart">Cart</span>
     <span class="cart-badge hidden" id="tabCartBadge">0</span>
   </button>
   <button class="tab" data-nav="track">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-    <span>Track</span>
+    <span data-i18n="trackTab">Track</span>
   </button>
   <button class="tab" data-nav="more">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-    <span>More</span>
+    <span data-i18n="more">More</span>
   </button>
 </nav>
 

@@ -9,7 +9,44 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.5.0 (Android versionCode 6)
+- Version: 1.6.0 (Android versionCode 7)
+
+## v1.6.0 features
+
+- **Notifications (in-app center)**: bell icon with unread badge; order
+  status changes, new offers, and price-drop alerts are collected on the
+  device. NOTE: real push notifications need Firebase (the owner's Google
+  project) — not faked here; in-app only until then.
+- **Urdu language**: full EN/UR toggle (More screen) with Noto Nastaliq
+  Urdu font and RTL layout; product names use the API `urduName`. Prices
+  stay Western digits.
+- **Delivery time slots**: Today/Tomorrow, 2-hour windows within store
+  hours (7am–11pm). Sent as `deliverySlot` + in the order notes; shown on
+  the success screen, My Orders, and Track.
+- **Offers & Coupons screen**: live offers from `/api/offers`; coupon codes
+  are validated at checkout via `/api/coupons/validate` and applied by the
+  server (`couponCode`). No coupon codes are invented in the app.
+- **Voice search**: mic button (Home + Shop) via the Web Speech API
+  (`ur-PK`, English fallback). Where the device/WebView does not support
+  it, the app says so honestly.
+- **Payment methods**: Cash on Delivery / JazzCash / Easypaisa / Pay Later
+  (Khata). There is no payment gateway. OWNER TO FILL: set
+  `JAZZCASH_NUMBER` / `EASYPAISA_NUMBER` at the top of `www/js/app.js` when
+  the store shares its account numbers — until then the app tells the
+  customer the store will share the number on call/WhatsApp. The website
+  API currently accepts only `payment: "cod"|"whatsapp"`, so the chosen
+  method rides in `paymentMethod` + the order notes until the website
+  accepts the new values.
+- **Monthly rashan auto-order**: pick a monthly order day (1–28); a Home
+  reminder appears when due; "Place Monthly Order" fills the cart and goes
+  straight to checkout.
+- **My Khata**: Pay Later (Khata) orders listed as debit entries with the
+  total outstanding. Device-local; khata is confirmed by the store (the
+  customer cannot mark entries paid).
+- **Dark mode**: Light / Dark / System theme (More screen), brand red/gold
+  kept.
+- **WhatsApp share**: share button on product cards and detail —
+  `navigator.share` where available, otherwise a WhatsApp link.
 
 ## v1.5.0 features (all device-saved, no server account)
 

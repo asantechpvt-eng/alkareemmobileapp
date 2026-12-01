@@ -812,3 +812,260 @@ img { display: block; }
 .gift-price { font-size: 1.2rem; font-weight: 800; color: var(--red); }
 .gift-was { color: var(--muted); text-decoration: line-through; font-size: .86rem; }
 .gift-save { color: var(--green); font-weight: 800; font-size: .8rem; }
+
+/* ============================================================
+   v1.6.0 additions: notifications, slots, payments, coupons,
+   khata, share, voice, dark theme, Urdu RTL
+   ============================================================ */
+
+/* ---------- Header actions + voice mic ---------- */
+.header-actions { display: flex; align-items: center; gap: 2px; }
+.mic-btn {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--red); margin-inline-start: auto;
+}
+.mic-btn:active { transform: scale(.92); }
+.search-box .mic-btn { background: var(--gold-soft); }
+
+/* ---------- Monthly banner (home) ---------- */
+.monthly-banner {
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(135deg, var(--red-dark), var(--red) 60%, var(--red-bright));
+  color: #fff8ec; border-radius: var(--radius);
+  padding: 13px 14px; margin-top: 12px; box-shadow: var(--shadow-lg);
+}
+.monthly-banner .mb-text { flex: 1; min-width: 0; }
+.monthly-banner strong { display: block; font-size: .98rem; line-height: 1.3; }
+.monthly-banner span { display: block; color: #f3e2b3; font-size: .82rem; margin-top: 2px; line-height: 1.4; }
+.monthly-banner .btn { flex: 0 0 auto; padding: 10px 14px; font-size: .86rem; }
+
+/* ---------- Delivery slots ---------- */
+.slot-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.slot-chip {
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 999px; padding: 8px 13px; font-size: .84rem; font-weight: 700;
+}
+.slot-chip.active { background: var(--red); border-color: var(--red); color: #fff8ec; }
+
+/* ---------- Payment options ---------- */
+.payment-options { display: flex; flex-direction: column; gap: 8px; }
+.pay-option {
+  display: flex; align-items: center; gap: 10px; text-align: start;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 12px; padding: 12px; font-weight: 700; font-size: .94rem;
+  box-shadow: var(--shadow);
+}
+.pay-option .pay-radio {
+  flex: 0 0 auto; width: 19px; height: 19px; border-radius: 50%;
+  border: 2px solid var(--line); position: relative;
+}
+.pay-option.active { border-color: var(--gold); background: var(--gold-soft); }
+.pay-option.active .pay-radio { border-color: var(--gold-dark); }
+.pay-option.active .pay-radio::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: var(--gold-dark);
+}
+.payment-note { color: var(--muted); font-size: .84rem; margin: 8px 2px 0; line-height: 1.5; }
+
+/* ---------- Coupon box + coupons screen ---------- */
+.coupon-box { display: flex; gap: 8px; }
+.coupon-box input {
+  flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--surface); padding: 11px 12px; color: var(--ink); outline: none;
+  text-transform: uppercase;
+}
+.coupon-box input:focus { border-color: var(--gold); }
+.coupon-box .btn { padding: 11px 16px; }
+.coupon-msg { margin: 7px 2px 0; font-size: .84rem; font-weight: 700; min-height: 1em; }
+.coupon-msg.ok { color: var(--green); }
+.coupon-msg.err { color: #b3261e; }
+.coupon-card {
+  display: flex; gap: 0; width: 100%;
+  background: var(--surface); border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); margin-bottom: 12px; border: 1.5px solid var(--gold-soft);
+}
+
+/* ---------- Notifications ---------- */
+.notif-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--surface); border-radius: var(--radius);
+  padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+}
+.notif-item.unread { border-inline-start: 4px solid var(--gold); }
+.notif-body { flex: 1; min-width: 0; }
+.notif-body strong { display: block; font-size: .94rem; line-height: 1.35; }
+.notif-body p { margin: 3px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.notif-date { display: block; color: var(--muted); font-size: .76rem; margin-top: 5px; }
+.notif-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); margin-top: 5px; }
+
+/* ---------- Khata ---------- */
+.khata-balance-card {
+  background: linear-gradient(135deg, var(--red-dark), var(--red) 60%, var(--red-bright));
+  color: #fff8ec; border-radius: var(--radius); padding: 18px 16px; margin-bottom: 14px;
+  box-shadow: 0 8px 22px rgba(77,10,10,.3); text-align: center;
+}
+.khata-balance-card span { display: block; color: #f3e2b3; font-size: .84rem; font-weight: 700; }
+.khata-balance-card strong { display: block; font-size: 1.7rem; margin: 4px 0 2px; }
+.khata-balance-card p { margin: 0; color: #f3e2b3; font-size: .82rem; }
+.khata-entry {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--surface); border-radius: var(--radius);
+  padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+}
+.khata-entry strong { display: block; font-size: .94rem; }
+.khata-date { color: var(--muted); font-size: .8rem; }
+.khata-amount { color: var(--red); font-size: 1rem; white-space: nowrap; }
+
+/* ---------- Share buttons ---------- */
+.share-btn {
+  position: absolute; top: 46px; right: 8px; z-index: 2;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,.92); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+.share-btn:active { transform: scale(.9); }
+.detail-icon-btns { display: inline-flex; gap: 8px; flex: 0 0 auto; }
+.detail-share-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--line); color: var(--muted);
+  display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow);
+}
+
+/* ---------- More settings (language / theme) ---------- */
+.more-settings {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 16px 16px 4px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.field-hint { display: block; color: var(--muted); font-size: .78rem; margin-top: 5px; }
+.monthly-settings { margin: 12px 0 4px; }
+.monthly-settings .field { margin-bottom: 8px; }
+
+/* ---------- Urdu (RTL) ---------- */
+html[dir="rtl"] body {
+  font-family: "Noto Nastaliq Urdu", "Noto Sans Arabic", system-ui, sans-serif;
+  line-height: 1.9;
+}
+html[dir="rtl"] .p-name { line-height: 1.8; min-height: 3.6em; }
+html[dir="rtl"] .back-btn svg { transform: scaleX(-1); }
+html[dir="rtl"] .fav-btn { right: auto; left: 8px; }
+html[dir="rtl"] .share-btn { right: auto; left: 8px; }
+html[dir="rtl"] .p-badge { left: auto; right: 8px; }
+html[dir="rtl"] .p-off-pill { left: auto; right: 8px; }
+html[dir="rtl"] .cat-off { left: auto; right: 6px; }
+html[dir="rtl"] .gift-ribbon { left: auto; right: 10px; }
+html[dir="rtl"] .drop-alert .drop-close { right: auto; left: 8px; }
+html[dir="rtl"] .wa-float { right: auto; left: 16px; }
+html[dir="rtl"] .onboard-skip { right: auto; left: 18px; }
+html[dir="rtl"] .timeline li { padding: 0 30px 18px 0; }
+html[dir="rtl"] .timeline li::before { left: auto; right: 7px; }
+html[dir="rtl"] .timeline .dot { left: auto; right: 0; }
+html[dir="rtl"] .section-head h2::after { margin-inline-start: 0; }
+html[dir="rtl"] .prompt-sheet .field { text-align: right; }
+html[dir="rtl"] .more-row strong { text-align: left; }
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: right; }
+html[dir="rtl"] input[type="tel"], html[dir="rtl"] #trackNumber { direction: ltr; text-align: right; }
+
+/* ---------- Dark theme ---------- */
+:root[data-theme="dark"] {
+  --bg: #17100c;
+  --surface: #241a13;
+  --ink: #f3e9d8;
+  --muted: #b39a78;
+  --line: #3a2c1e;
+  --gold-soft: #3a2c14;
+  --green: #3fae6a;
+  --green-bg: #14301f;
+  --shadow: 0 2px 10px rgba(0,0,0,.35);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.45);
+}
+:root[data-theme="dark"] .search-input-wrap,
+:root[data-theme="dark"] #shopSort,
+:root[data-theme="dark"] .chip,
+:root[data-theme="dark"] .cart-line,
+:root[data-theme="dark"] .cart-summary,
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .field textarea,
+:root[data-theme="dark"] .order-number-box,
+:root[data-theme="dark"] .track-card,
+:root[data-theme="dark"] .timeline .dot,
+:root[data-theme="dark"] .more-card,
+:root[data-theme="dark"] .more-link,
+:root[data-theme="dark"] .tab-bar,
+:root[data-theme="dark"] .account-card,
+:root[data-theme="dark"] .address-card,
+:root[data-theme="dark"] .order-card,
+:root[data-theme="dark"] .review-item,
+:root[data-theme="dark"] .rate-row,
+:root[data-theme="dark"] .gift-card,
+:root[data-theme="dark"] .add-btn,
+:root[data-theme="dark"] .btn-ghost,
+:root[data-theme="dark"] .stepper.light,
+:root[data-theme="dark"] .detail-fav-btn,
+:root[data-theme="dark"] .review-form textarea { background: var(--surface); }
+:root[data-theme="dark"] .add-btn:active { background: var(--gold-soft); }
+:root[data-theme="dark"] .p-img-wrap,
+:root[data-theme="dark"] .detail-img,
+:root[data-theme="dark"] .cart-line img,
+:root[data-theme="dark"] .cart-line .p-img-fallback { background: #2e2115; }
+:root[data-theme="dark"] .more-row { border-top-color: var(--line); }
+:root[data-theme="dark"] .segmented,
+:root[data-theme="dark"] .fd-bar { background: #2e2115; }
+:root[data-theme="dark"] .skel {
+  background: linear-gradient(100deg, #2e2115 40%, #3a2c1e 50%, #2e2115 60%);
+  background-size: 200% 100%;
+}
+:root[data-theme="dark"] .detail-desc,
+:root[data-theme="dark"] .address-card p,
+:root[data-theme="dark"] .order-card .oc-items,
+:root[data-theme="dark"] .review-item p,
+:root[data-theme="dark"] .gift-items { color: var(--ink); }
+:root[data-theme="dark"] .form-error,
+:root[data-theme="dark"] .status-pill.cancelled { background: #3d1712; border-color: #6e2a20; color: #f0a294; }
+:root[data-theme="dark"] .p-stock.out,
+:root[data-theme="dark"] .remove-btn,
+:root[data-theme="dark"] .field-error,
+:root[data-theme="dark"] .address-actions .act-delete,
+:root[data-theme="dark"] .timeline li.cancelled,
+:root[data-theme="dark"] .my-review-del,
+:root[data-theme="dark"] .coupon-msg.err { color: #f08a7d; }
+:root[data-theme="dark"] .timeline li.cancelled .dot { background: #f08a7d; border-color: #f08a7d; }
+:root[data-theme="dark"] .link-btn,
+:root[data-theme="dark"] .back-btn,
+:root[data-theme="dark"] .detail-price .p-price,
+:root[data-theme="dark"] .cart-line-price,
+:root[data-theme="dark"] .sum-row.total strong,
+:root[data-theme="dark"] .order-number-box strong,
+:root[data-theme="dark"] .offer-shop,
+:root[data-theme="dark"] .tab.active,
+:root[data-theme="dark"] .order-card .oc-num,
+:root[data-theme="dark"] .review-avg strong,
+:root[data-theme="dark"] .gift-price,
+:root[data-theme="dark"] .trust-item,
+:root[data-theme="dark"] .seasonal-head h2,
+:root[data-theme="dark"] .khata-amount,
+:root[data-theme="dark"] .mic-btn { color: #e08a7a; }
+:root[data-theme="dark"] .tab.active svg { stroke: #e08a7a; }
+:root[data-theme="dark"] .stepper.light button { color: #e08a7a; }
+:root[data-theme="dark"] .address-actions .act-edit,
+:root[data-theme="dark"] .address-actions .act-default { color: #e08a7a; }
+:root[data-theme="dark"] .meta-chip,
+:root[data-theme="dark"] .default-pill,
+:root[data-theme="dark"] .status-pill,
+:root[data-theme="dark"] .loyalty-toggle,
+:root[data-theme="dark"] .chip.brand-chip { color: #e8c97a; }
+:root[data-theme="dark"] .loyalty-strip {
+  background: linear-gradient(90deg, #3a2c14, #2e2115); color: #e8c97a;
+}
+:root[data-theme="dark"] .free-delivery p { color: #e8c97a; }
+:root[data-theme="dark"] .free-delivery p.free { color: var(--green); }
+:root[data-theme="dark"] .drop-alert p { color: #bfe3cc; }
+:root[data-theme="dark"] .banner-dots button { background: #57432a; }
+:root[data-theme="dark"] .stars { color: #57432a; }
+:root[data-theme="dark"] .star-picker button { color: #57432a; }
+:root[data-theme="dark"] .toast { background: #f3e9d8; color: #241a12; }
+:root[data-theme="dark"] .detail-fav-btn.active { border-color: #6e2a20; }
+:root[data-theme="dark"] .pay-option.active { color: #e8c97a; }
+:root[data-theme="dark"] .coupon-box input { background: var(--surface); }
