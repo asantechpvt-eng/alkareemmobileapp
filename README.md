@@ -1,19 +1,27 @@
 # Al-Kareem Cash & Carry — Mobile App
 
-Android + iPhone shopping app for Al-Kareem Cash & Carry, Hasilpur.
-One Capacitor codebase for both platforms. The app is a shell over the live
-store at https://alkareemcashandcarry.vercel.app — website update = app
-update, and orders placed in the app land in the same website admin.
+Android + iPhone store app for Al-Kareem Cash & Carry, Hasilpur.
+One Capacitor codebase for both platforms. Since v1.1.0 the app is a proper
+local storefront bundled in `www/` (home, categories, shop, product detail,
+cart, checkout, order tracking) that reads live data from the website APIs
+at https://alkareemcashandcarry.vercel.app — same products, prices and
+orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.0.0 (Android versionCode 1)
+- Version: 1.1.0 (Android versionCode 2)
 
 ## How it works
 
-- `capacitor.config.ts` sets `server.url` to the live store and limits
-  navigation to that host. HTTPS only; cleartext traffic is off.
-- `www/index.html` is only an offline fallback page.
+- `www/` holds the full store app (vanilla HTML/CSS/JS). Live data comes
+  from `/api/products`, `/api/categories`, `/api/offers`, `/api/settings`;
+  orders post to `/api/orders` and tracking reads `/api/orders/track`.
+- The APIs send no CORS headers. In the native app, `CapacitorHttp` is
+  enabled in `capacitor.config.ts` so requests go through the native stack
+  and bypass CORS. HTTPS only; cleartext traffic is off.
+- `www/data-snapshot.json` is a bundled copy of the live catalogue used as
+  a fallback (web preview / offline). Refresh it by re-fetching the four
+  GET endpoints above and saving them under the same keys.
 - Icons and splash screens are generated from the store's AK brand mark
   (sources in `assets/`). Regenerate with `npx capacitor-assets generate`.
 
@@ -73,5 +81,5 @@ and the website and this app then show the new price. The POS will have an
 Online Orders section showing website/app orders. None of that code lives
 here — this app only consumes the live store.
 
-App link page: https://asantechpvt-eng.github.io/alkareemmobileapp/
+Web preview (the app itself, served from `www/`): https://asantechpvt-eng.github.io/alkareemmobileapp/
 APK download: https://github.com/asantechpvt-eng/alkareemmobileapp/releases/download/latest/app-debug.apk

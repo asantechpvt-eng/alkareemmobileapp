@@ -3,19 +3,311 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#6d0f0f" />
 <title>Al-Kareem Cash &amp; Carry</title>
-<style>
-  body { margin:0; font-family: system-ui, sans-serif; background:#6d0f0f; color:#fdf6e3;
-         display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
-  main { padding: 24px; }
-  h1 { font-size: 20px; margin: 0 0 8px; }
-  p { font-size: 14px; opacity: .85; margin: 0; }
-</style>
+<link rel="icon" href="icon.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
-<main>
+
+<!-- Splash -->
+<div id="splash" class="splash">
+  <img class="splash-mark" src="icon.png" alt="Al-Kareem Cash &amp; Carry" />
   <h1>Al-Kareem Cash &amp; Carry</h1>
-  <p>Please check your internet connection and reopen the app.</p>
+  <p>Quality Products, Best Prices — Hasilpur</p>
+  <div class="splash-spinner" aria-hidden="true"></div>
+</div>
+
+<!-- App header -->
+<header class="app-header" id="appHeader">
+  <div class="header-top">
+    <div class="brand">
+      <img class="brand-mark" src="icon.png" alt="" />
+      <div class="brand-text">
+        <span class="brand-name">Al-Kareem Cash &amp; Carry</span>
+        <span class="brand-loc">Hasilpur</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="headerCartBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="cart-badge hidden" id="headerCartBadge">0</span>
+    </button>
+  </div>
+  <div class="search-row">
+    <div class="search-box" id="searchBox">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Search products, brands…</span>
+    </div>
+  </div>
+  <div class="announcement hidden" id="announcement"></div>
+</header>
+
+<main id="screens">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="promo-banner" id="promoBanner">
+      <div class="promo-text">
+        <strong>Fresh Groceries, Best Prices</strong>
+        <span>Cash on Delivery · Hasilpur</span>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Shop by Category</h2>
+      <button class="link-btn" data-nav="categories">View all</button>
+    </div>
+    <div class="cat-scroll" id="homeCategories">
+      <div class="skeleton-row"><div class="skel skel-chip"></div><div class="skel skel-chip"></div><div class="skel skel-chip"></div><div class="skel skel-chip"></div></div>
+    </div>
+
+    <div class="section-head">
+      <h2>Today's Offers</h2>
+    </div>
+    <div class="offers-scroll" id="homeOffers">
+      <div class="skeleton-row"><div class="skel skel-offer"></div><div class="skel skel-offer"></div></div>
+    </div>
+
+    <div class="section-head">
+      <h2>Popular Products</h2>
+      <button class="link-btn" data-nav="shop">View all</button>
+    </div>
+    <div class="product-grid" id="homeProducts">
+      <div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORIES ============ -->
+  <section class="screen" id="screen-categories">
+    <div class="screen-title"><h2>Categories</h2></div>
+    <div class="cat-grid" id="allCategories">
+      <div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>
+    </div>
+  </section>
+
+  <!-- ============ SHOP / PRODUCT LIST ============ -->
+  <section class="screen" id="screen-shop">
+    <div class="shop-tools">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="shopSearch" placeholder="Search products, brands…" autocomplete="off" />
+      </div>
+      <select id="shopSort" aria-label="Sort products">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name">Name: A to Z</option>
+      </select>
+    </div>
+    <div class="chip-scroll" id="shopChips"></div>
+    <div class="product-grid" id="shopProducts"></div>
+    <div class="empty-state hidden" id="shopEmpty">
+      <p class="empty-title">No products found</p>
+      <p class="empty-sub">Try a different search or category.</p>
+    </div>
+  </section>
+
+  <!-- ============ PRODUCT DETAIL ============ -->
+  <section class="screen" id="screen-product">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back
+    </button>
+    <div id="productDetail"></div>
+  </section>
+
+  <!-- ============ CART ============ -->
+  <section class="screen" id="screen-cart">
+    <div class="screen-title"><h2>Your Cart</h2></div>
+    <div id="cartItems"></div>
+    <div class="empty-state hidden" id="cartEmpty">
+      <p class="empty-title">Your cart is empty</p>
+      <p class="empty-sub">Add products from the store to get started.</p>
+      <button class="btn btn-gold" data-nav="shop">Start Shopping</button>
+    </div>
+    <div class="cart-summary hidden" id="cartSummary">
+      <div class="sum-row"><span>Subtotal</span><strong id="cartSubtotal">Rs 0</strong></div>
+      <div class="sum-row savings hidden" id="cartSavingsRow"><span>You save</span><strong id="cartSavings">Rs 0</strong></div>
+      <div class="sum-row total"><span>Total</span><strong id="cartTotal">Rs 0</strong></div>
+      <p class="sum-note">Cash on Delivery. Delivery charges confirmed on WhatsApp.</p>
+      <button class="btn btn-gold btn-block" id="goCheckoutBtn">Proceed to Checkout</button>
+    </div>
+  </section>
+
+  <!-- ============ CHECKOUT ============ -->
+  <section class="screen" id="screen-checkout">
+    <button class="back-btn" data-back>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back
+    </button>
+    <div class="screen-title"><h2>Checkout</h2></div>
+    <form id="checkoutForm" novalidate>
+      <label class="field">
+        <span>Full name</span>
+        <input type="text" id="coName" placeholder="Your name" autocomplete="name" />
+        <small class="field-error" id="errName"></small>
+      </label>
+      <label class="field">
+        <span>Mobile number</span>
+        <input type="tel" id="coPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
+        <small class="field-error" id="errPhone"></small>
+      </label>
+
+      <div class="field">
+        <span>Delivery or Pickup</span>
+        <div class="segmented" id="fulfilmentSeg">
+          <button type="button" class="seg-btn active" data-fulfilment="delivery">Delivery</button>
+          <button type="button" class="seg-btn" data-fulfilment="pickup">Pickup</button>
+        </div>
+      </div>
+
+      <div id="deliveryFields">
+        <label class="field">
+          <span>Delivery address</span>
+          <textarea id="coAddress" rows="2" placeholder="House, street, area"></textarea>
+          <small class="field-error" id="errAddress"></small>
+        </label>
+        <label class="field">
+          <span>City</span>
+          <input type="text" id="coCity" value="Hasilpur" autocomplete="address-level2" />
+          <small class="field-error" id="errCity"></small>
+        </label>
+      </div>
+
+      <div id="pickupFields" class="hidden">
+        <label class="field">
+          <span>Pickup branch</span>
+          <select id="coBranch"></select>
+          <small class="field-error" id="errBranch"></small>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Order notes (optional)</span>
+        <textarea id="coNotes" rows="2" placeholder="Any note for the store"></textarea>
+      </label>
+
+      <div class="pay-row">
+        <span>Payment</span>
+        <strong>Cash on Delivery</strong>
+      </div>
+
+      <div class="cart-summary">
+        <div class="sum-row"><span>Items</span><strong id="coItemsCount">0</strong></div>
+        <div class="sum-row total"><span>Total</span><strong id="coTotal">Rs 0</strong></div>
+      </div>
+
+      <div class="form-error hidden" id="checkoutError"></div>
+      <button type="submit" class="btn btn-gold btn-block" id="placeOrderBtn">Place Order</button>
+      <button type="button" class="btn btn-whatsapp btn-block" id="whatsappOrderBtn">Order on WhatsApp</button>
+    </form>
+  </section>
+
+  <!-- ============ ORDER SUCCESS ============ -->
+  <section class="screen" id="screen-success">
+    <div class="success-box">
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2>Order Placed</h2>
+      <p class="success-sub">Thank you. The store will confirm your order shortly.</p>
+      <div class="order-number-box">
+        <span>Order number</span>
+        <strong id="successOrderNumber">—</strong>
+      </div>
+      <p class="success-total" id="successTotal"></p>
+      <button class="btn btn-gold btn-block" id="successTrackBtn">Track Order</button>
+      <button class="btn btn-ghost btn-block" data-nav="home">Continue Shopping</button>
+    </div>
+  </section>
+
+  <!-- ============ TRACK ORDER ============ -->
+  <section class="screen" id="screen-track">
+    <div class="screen-title"><h2>Track Order</h2></div>
+    <form id="trackForm" novalidate>
+      <label class="field">
+        <span>Order number</span>
+        <input type="text" id="trackNumber" placeholder="AK-20261202-001" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Mobile number</span>
+        <input type="tel" id="trackPhone" placeholder="03XX-XXXXXXX" autocomplete="tel" inputmode="tel" />
+      </label>
+      <div class="form-error hidden" id="trackError"></div>
+      <button type="submit" class="btn btn-gold btn-block" id="trackBtn">Track</button>
+    </form>
+    <div id="trackResult"></div>
+  </section>
+
+  <!-- ============ MORE ============ -->
+  <section class="screen" id="screen-more">
+    <div class="screen-title"><h2>More</h2></div>
+    <div class="more-card">
+      <div class="more-store">
+        <img src="icon.png" alt="" class="more-mark" />
+        <div>
+          <strong id="moreStoreName">Al-Kareem Cash &amp; Carry</strong>
+          <span id="moreHours">7:00 AM – 11:00 PM (Daily)</span>
+        </div>
+      </div>
+      <div class="more-row">
+        <span>Branch 1</span><strong id="moreBranch1">62/F Chunawala Road, Hasilpur</strong>
+      </div>
+      <div class="more-row">
+        <span>Branch 2</span><strong id="moreBranch2">Vehari Road, Old Hasilpur</strong>
+      </div>
+      <div class="more-row">
+        <span>Phone</span><strong id="morePhones">0300-8852041 · 0321-8852041</strong>
+      </div>
+      <div class="more-row">
+        <span>Delivery</span><strong id="moreDeliveryNote">Delivery charges confirmed on WhatsApp</strong>
+      </div>
+    </div>
+    <button class="more-link" data-nav="track">
+      <span>Track Order</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="more-link" data-nav="shop">
+      <span>Shop All Products</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="more-link" id="moreWhatsappBtn">
+      <span>Chat on WhatsApp</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <p class="app-version">App version 1.1.0</p>
+  </section>
+
 </main>
+
+<!-- Bottom tab bar -->
+<nav class="tab-bar" id="tabBar">
+  <button class="tab active" data-nav="home">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="tab" data-nav="categories">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Categories</span>
+  </button>
+  <button class="tab" data-nav="cart">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span>Cart</span>
+    <span class="cart-badge hidden" id="tabCartBadge">0</span>
+  </button>
+  <button class="tab" data-nav="track">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+    <span>Track</span>
+  </button>
+  <button class="tab" data-nav="more">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="js/app.js"></script>
 </body>
 </html>

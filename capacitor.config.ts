@@ -4,12 +4,6 @@ const config: CapacitorConfig = {
   appId: 'com.alkareem.cashcarry',
   appName: 'Al-Kareem Cash & Carry',
   webDir: 'www',
-  server: {
-    // Remote-URL shell: the app loads the live store. Website update = app update.
-    // Orders placed in the app land in the same website admin.
-    url: 'https://alkareemcashandcarry.vercel.app',
-    allowNavigation: ['alkareemcashandcarry.vercel.app'],
-  },
   android: {
     // HTTPS only — cleartext traffic stays OFF.
     allowMixedContent: false,
@@ -19,6 +13,12 @@ const config: CapacitorConfig = {
       launchShowDuration: 1500,
       backgroundColor: '#6d0f0f',
       showSpinner: false,
+    },
+    // Native HTTP layer: the store APIs send no CORS headers, so the app
+    // must not rely on browser CORS. CapacitorHttp routes fetch/XHR
+    // through the native stack, bypassing CORS entirely.
+    CapacitorHttp: {
+      enabled: true,
     },
   },
 };
