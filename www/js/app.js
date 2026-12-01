@@ -9,6 +9,7 @@ const API_BASE = "https://alkareemcashandcarry.vercel.app";
 const CART_KEY = "alkareem_cart_v1";
 const CUSTOMER_KEY = "alkareem_customer_v1";
 const LAST_ORDER_KEY = "alkareem_last_order_v1";
+const ONBOARD_KEY = "alkareem_onboarded_v1";
 const WHATSAPP_FALLBACK = "923008852041";
 const FETCH_TIMEOUT_MS = 12000;
 
@@ -815,6 +816,21 @@ function bindEvents() {
   });
   $("trackForm").addEventListener("submit", trackOrder);
   $("moreWhatsappBtn").addEventListener("click", () => openWhatsapp("Assalam o Alaikum, I have a question about my order."));
+  $("moreTourBtn").addEventListener("click", () => showOnboarding());
+  $("onboardSkip").addEventListener("click", finishOnboarding);
+  $("onboardNext").addEventListener("click", () => {
+    if (onboardIndex >= ONBOARD_SLIDES.length - 1) finishOnboarding();
+    else onboardGo(onboardIndex + 1);
+  });
+  $("onboardDots").addEventListener("click", (e) => {
+    const dot = e.target.closest("[data-ob-dot]");
+    if (dot) onboardGo(Number(dot.dataset.obDot));
+  });
+  $("onboardTrack").addEventListener("scroll", () => {
+    const track = $("onboardTrack");
+    const idx = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (idx !== onboardIndex) { onboardIndex = idx; syncOnboard(); }
+  }, { passive: true });
   const carousel = $("bannerCarousel");
   carousel.addEventListener("scroll", () => {
     const idx = Math.round(carousel.scrollLeft / Math.max(1, carousel.clientWidth));
@@ -823,6 +839,69 @@ function bindEvents() {
   carousel.addEventListener("touchstart", () => clearInterval(state.bannerTimer), { passive: true });
   carousel.addEventListener("touchend", () => startBannerAuto(), { passive: true });
   window.addEventListener("resize", syncHeaderHeight);
+}
+
+/* ---------------- Onboarding (first open) ---------------- */
+const ONBOARD_SLIDES = [
+  { slug: "almonds-badam", mark: true, title: "Welcome to Al-Kareem Cash & Carry", sub: "Hasilpur's own grocery store, now on your phone." },
+  { slug: "tapal-danedar-430gm", title: null, sub: "Rice, tea, ghee, dry fruits, spices and more — best prices every day." },
+  { slug: "coca-cola-15l-fanta-small-free", title: "Cash on Delivery", sub: "Order from home, pay cash when your groceries arrive. Delivery in Hasilpur, 7am–11pm." },
+  { slug: "pistachios-pista", title: "Track Your Order", sub: "See your order status live — placed, confirmed, packed, delivered." },
+];
+let onboardIndex = 0;
+
+function onboardPhoto(slug) {
+  const bySlug = state.products.find((p) => p.slug === slug && imgUrl(p));
+  if (bySlug) return imgUrl(bySlug);
+  const any = state.products.find((p) => imgUrl(p));
+  return any ? imgUrl(any) : null;
+}
+
+function renderOnboarding() {
+  const count = state.products.length;
+  $("onboardTrack").innerHTML = ONBOARD_SLIDES.map((s, i) => {
+    const title = s.title || `Shop ${count}+ Products`;
+    const photo = onboardPhoto(s.slug);
+    const img = photo
+      ? `<img src="${esc(photo)}" alt="" ${i > 0 ? 'loading="lazy"' : ""} onerror="this.remove()" />`
+      : "";
+    const mark = s.mark ? `<img class="onboard-mark" src="icon.png" alt="Al-Kareem Cash &amp; Carry" />` : "";
+    return `<div class="onboard-slide${s.mark ? " has-mark" : ""}">
+      <div class="onboard-photo-wrap">${img}${mark}</div>
+      <h2>${esc(title)}</h2>
+      <p>${esc(s.sub)}</p>
+    </div>`;
+  }).join("");
+  $("onboardDots").innerHTML = ONBOARD_SLIDES.map((_, i) =>
+    `<button data-ob-dot="${i}" class="${i === 0 ? "active" : ""}" aria-label="Go to screen ${i + 1}"></button>`).join("");
+  onboardIndex = 0;
+  syncOnboard();
+}
+
+function syncOnboard() {
+  document.querySelectorAll("#onboardDots button").forEach((d, i) =>
+    d.classList.toggle("active", i === onboardIndex));
+  $("onboardNext").textContent = onboardIndex >= ONBOARD_SLIDES.length - 1 ? "Get Started" : "Next";
+}
+
+function onboardGo(i) {
+  const track = $("onboardTrack");
+  track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+}
+
+function showOnboarding() {
+  renderOnboarding();
+  const el = $("onboarding");
+  el.classList.remove("hidden", "gone");
+  $("onboardTrack").scrollLeft = 0;
+}
+
+function finishOnboarding() {
+  try { localStorage.setItem(ONBOARD_KEY, "1"); } catch { /* ignore */ }
+  const el = $("onboarding");
+  el.classList.add("gone");
+  setTimeout(() => el.classList.add("hidden"), 380);
+  navTo("home");
 }
 
 /* ---------------- Init ---------------- */
@@ -853,6 +932,10 @@ async function init() {
     }
   } catch { /* ignore */ }
   setTimeout(() => $("splash").classList.add("gone"), 500);
+  // First open: show the welcome tour after the splash.
+  let onboarded = false;
+  try { onboarded = localStorage.getItem(ONBOARD_KEY) === "1"; } catch { /* ignore */ }
+  if (!onboarded) setTimeout(showOnboarding, 560);
   if (state.usingSnapshot) {
     setTimeout(() => toast("Showing saved store data. Live prices update when connected."), 1400);
   }

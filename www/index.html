@@ -19,6 +19,16 @@
   <div class="splash-spinner" aria-hidden="true"></div>
 </div>
 
+<!-- Onboarding (first open only) -->
+<div id="onboarding" class="onboarding hidden" role="dialog" aria-label="Welcome tour">
+  <button class="onboard-skip" id="onboardSkip">Skip</button>
+  <div class="onboard-track" id="onboardTrack"></div>
+  <div class="onboard-footer">
+    <div class="onboard-dots" id="onboardDots"></div>
+    <button class="btn btn-gold btn-block" id="onboardNext">Next</button>
+  </div>
+</div>
+
 <!-- App header -->
 <header class="app-header" id="appHeader">
   <div class="header-top">
@@ -320,7 +330,11 @@
       <span>Chat on WhatsApp</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
-    <p class="app-version">App version 1.2.0</p>
+    <button class="more-link" id="moreTourBtn">
+      <span>Welcome Tour</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <p class="app-version">App version 1.3.0</p>
   </section>
 
 </main>
