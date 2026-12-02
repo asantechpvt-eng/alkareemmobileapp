@@ -9,7 +9,37 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.6.0 (Android versionCode 7)
+- Version: 1.7.0 (Android versionCode 8)
+
+## v1.7.0 — Tajir design language (owner order Dec 2, 2026)
+
+Same app, same features/data — the design now follows the Tajir app
+(Tajir = Pakistani B2B kiryana app), with Alkareem deep red `#6d0f0f` +
+gold `#c9a227` in the places Tajir uses green:
+
+- **Header**: solid red band with a full-width white pill search bar
+  (red magnifier, `Search "Tapal"…` placeholder), bell in the band.
+- **Home categories**: 3-column grid of white rounded cards — label on
+  top, grouped mini packshots (up to 4 real products) padded on white
+  below. First row is Tajir-style utility cards: New Items (yellow
+  star), My List (white heart on pink/red), Buy Again (blue circular
+  arrows), Offers (yellow bolt on dark).
+- **Product cards**: portrait white cards; heart top-left; small
+  vertical orange pack-size badge (unit, e.g. `430gm`) top-right;
+  picture padded on plain white (contain, never full-bleed); price in
+  black Latin numerals with a yellow "Save Rs X" pill under it — only
+  when a real `wasPrice` discount exists.
+- **Quantity stepper**: white rounded bar, red down/up arrows, quantity
+  in a light-grey centre box (cards, product detail, cart, monthly list).
+- **Floating cart bar**: red pill above the tab bar while the cart has
+  items — cart icon + item count + total, "Basket >>" (Urdu: ٹوکری >>).
+- **My Orders**: date + chevron header, green check circle for
+  delivered orders, price in the meta line.
+- **Pictures**: all product pictures padded on plain white (cards,
+  detail, cart, offers, gift packs, category collages); banners stay
+  full-bleed composites. Dark mode keeps picture areas white.
+- No data changes: exact API prices, the 2 unpriced products still show
+  no price and no Add, no invented discounts.
 
 ## v1.6.0 features
 

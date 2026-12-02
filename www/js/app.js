@@ -69,7 +69,7 @@ const STRINGS = {
     promptTitle: "Add your number for faster checkout",
     promptSub: "Saved on this phone only — no account, no OTP. Your name, number and address fill in automatically next time.",
     fullName: "Full name", yourName: "Your name", mobileNumber: "Mobile number",
-    searchPlaceholder: "Search products, brands…",
+    searchPlaceholder: "Search \"Tapal\"…",
     deliveryStrip: "Delivery in Hasilpur · Cash on Delivery · 7am–11pm",
     loyaltyStrip: "Loyalty Points: {points} · Earn 1 point per Rs 100 · 100 points = Rs 50 off",
     orderAgain: "Order Again", seeAll: "See All →",
@@ -173,6 +173,7 @@ const STRINGS = {
     couponsIntro: "Today's offers from the store. Have a coupon code? Apply it at checkout to get your discount.",
     useAtCheckout: "Use at checkout", noCoupons: "No offers right now. Check back soon.",
     home: "Home", cart: "Cart", trackTab: "Track",
+    basket: "Basket >>", newItems: "New Items", myList: "My List", buyAgain: "Buy Again", offers: "Offers",
     toastAddedToCart: "{name} added to cart", toastAdded: "Added to cart",
     toastRemovedFav: "{name} removed from Favorites", toastRemovedFavPlain: "Removed from Favorites",
     toastAddedFav: "{name} added to Favorites", toastAddedFavPlain: "Added to Favorites",
@@ -217,7 +218,7 @@ const STRINGS = {
     promptTitle: "تیز چیک آؤٹ کے لیے اپنا نمبر شامل کریں",
     promptSub: "صرف اس فون پر محفوظ — کوئی اکاؤنٹ نہیں، کوئی OTP نہیں۔ اگلی بار آپ کا نام، نمبر اور پتہ خود بھر جائے گا۔",
     fullName: "پورا نام", yourName: "آپ کا نام", mobileNumber: "موبائل نمبر",
-    searchPlaceholder: "مصنوعات، برانڈز تلاش کریں…",
+    searchPlaceholder: "تلاش کریں \"Tapal\"…",
     deliveryStrip: "حاصل پور میں ڈیلیوری · کیش آن ڈیلیوری · صبح 7 تا رات 11",
     loyaltyStrip: "لائلٹی پوائنٹس: {points} · ہر 100 روپے پر 1 پوائنٹ · 100 پوائنٹس = 50 روپے رعایت",
     orderAgain: "دوبارہ آرڈر کریں", seeAll: "سب دیکھیں ←",
@@ -321,6 +322,7 @@ const STRINGS = {
     couponsIntro: "اسٹور کی آج کی آفرز۔ کوپن کوڈ ہے؟ رعایت کے لیے چیک آؤٹ پر لاگو کریں۔",
     useAtCheckout: "چیک آؤٹ پر استعمال کریں", noCoupons: "ابھی کوئی آفر نہیں۔ جلد دوبارہ دیکھیں۔",
     home: "ہوم", cart: "کارٹ", trackTab: "ٹریک",
+    basket: "ٹوکری >>", newItems: "نئی اشیاء", myList: "میری فہرست", buyAgain: "دوبارہ خریدیں", offers: "آفرز",
     toastAddedToCart: "{name} کارٹ میں شامل ہو گیا", toastAdded: "کارٹ میں شامل ہو گیا",
     toastRemovedFav: "{name} پسندیدہ سے ہٹا دیا گیا", toastRemovedFavPlain: "پسندیدہ سے ہٹا دیا گیا",
     toastAddedFav: "{name} پسندیدہ میں شامل ہو گیا", toastAddedFavPlain: "پسندیدہ میں شامل ہو گیا",
@@ -449,13 +451,51 @@ function catRepProduct(catId) {
   return [...list].sort((a, b) =>
     discountPct(b) - discountPct(a) || (b.badge ? 1 : 0) - (a.badge ? 1 : 0))[0];
 }
-function catPhotoHtml(catId, name) {
-  const rep = catRepProduct(catId);
-  const url = rep ? imgUrl(rep) : null;
+/* Short pack label for the orange unit badge: "1.5L + FREE Fanta small" → "1.5L". */
+const shortUnit = (u) => String(u || "").split("+")[0].trim();
+/* Tajir-style category picture: small grouped packshots (up to 4 real
+   products of the category) padded on plain white. */
+function catCollageHtml(catId, name) {
+  const imgs = catProducts(catId).map((p) => imgUrl(p)).filter(Boolean).slice(0, 4);
   const off = catMaxOff(catId);
   const badge = off > 0 ? `<span class="cat-off">${esc(t("upToOff", { pct: off }))}</span>` : "";
-  if (!url) return `<div class="cat-photo"><div class="cat-fallback">${esc((name || "?").trim().charAt(0))}</div>${badge}</div>`;
-  return `<div class="cat-photo"><img src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cat-fallback&quot;>${esc((name || "?").trim().charAt(0))}</div>'" />${badge}</div>`;
+  if (!imgs.length) {
+    return `<span class="cat-collage single"><span class="cat-fallback">${esc((name || "?").trim().charAt(0))}</span>${badge}</span>`;
+  }
+  const cells = imgs.map((url) =>
+    `<img src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.remove()" />`).join("");
+  return `<span class="cat-collage ${imgs.length === 1 ? "single" : ""}">${cells}${badge}</span>`;
+}
+/* Tajir-style category card: label on top, packshot collage below. */
+function catCardHtml(c) {
+  return `<button class="cat-card" data-category="${esc(c.id)}">
+    <span class="cat-card-label">${esc(c.name)}</span>
+    ${catCollageHtml(c.id, c.name)}
+  </button>`;
+}
+const utilStarSvg = `<svg viewBox="0 0 24 24" width="44" height="44" fill="#f9a825"><path d="M12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6Z"/></svg>`;
+const utilHeartSvg = `<svg viewBox="0 0 24 24" width="40" height="40" fill="#ffffff"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>`;
+const utilAgainSvg = `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#1e6fd9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`;
+const utilBoltSvg = `<svg viewBox="0 0 24 24" width="40" height="40" fill="#ffd54f"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>`;
+/* Utility cards, Tajir style — first row of the home category grid. */
+function utilCardsHtml() {
+  return `
+    <button class="cat-card util" data-nav="shop">
+      <span class="cat-card-label">${esc(t("newItems"))}</span>
+      <span class="util-ico">${utilStarSvg}</span>
+    </button>
+    <button class="cat-card util util-list" data-nav="account">
+      <span class="cat-card-label">${esc(t("myList"))}</span>
+      <span class="util-ico">${utilHeartSvg}</span>
+    </button>
+    <button class="cat-card util" data-nav="account">
+      <span class="cat-card-label">${esc(t("buyAgain"))}</span>
+      <span class="util-ico">${utilAgainSvg}</span>
+    </button>
+    <button class="cat-card util util-offers" data-nav="coupons">
+      <span class="cat-card-label">${esc(t("offers"))}</span>
+      <span class="util-ico">${utilBoltSvg}</span>
+    </button>`;
 }
 
 /* ---------------- Data loading ---------------- */
@@ -1081,7 +1121,7 @@ function applyStaticStrings() {
   document.querySelectorAll("#langSeg .seg-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.lang === state.lang));
   const av = $("appVersion");
-  if (av) av.textContent = t("appVersion", { v: "1.6.0" });
+  if (av) av.textContent = t("appVersion", { v: "1.7.0" });
 }
 function setLanguage(lang) {
   state.lang = lang === "ur" ? "ur" : "en";
@@ -1220,8 +1260,9 @@ function priceHtml(p) {
   if (!isPriced(p)) return "";
   let html = `<span class="p-price">${rs(p.price)}</span>`;
   if (typeof p.wasPrice === "number" && p.wasPrice > p.price) {
-    const off = Math.round(((p.wasPrice - p.price) / p.wasPrice) * 100);
-    html += `<span class="p-was">${rs(p.wasPrice)}</span><span class="p-off">${esc(t("offPct", { pct: off }))}</span>`;
+    html += `<span class="p-was">${rs(p.wasPrice)}</span>`;
+    /* Yellow "Save Rs X" pill — real maths from wasPrice/price only. */
+    html += `<span class="save-pill">${esc(t("giftSave", { amount: rs(p.wasPrice - p.price) }))}</span>`;
   }
   return `<div class="p-price-row">${html}</div>`;
 }
@@ -1232,15 +1273,19 @@ function stockHtml(p) {
   return "";
 }
 
+/* Tajir-style quantity stepper: down/up arrows, qty in the centre box. */
+const decSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+const incSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`;
+
 function actionHtml(p) {
   if (!isPriced(p)) return "";
   if (!isAvailable(p)) return `<button class="add-btn" disabled>${esc(t("outOfStock"))}</button>`;
   const qty = state.cart[p.id] || 0;
   if (qty > 0) {
     return `<div class="stepper">
-      <button data-dec="${esc(p.id)}" aria-label="${esc(t("decrease"))}">−</button>
+      <button data-dec="${esc(p.id)}" aria-label="${esc(t("decrease"))}">${decSvg}</button>
       <span class="qty">${qty}</span>
-      <button data-inc="${esc(p.id)}" aria-label="${esc(t("increase"))}">+</button>
+      <button data-inc="${esc(p.id)}" aria-label="${esc(t("increase"))}">${incSvg}</button>
     </div>`;
   }
   return `<button class="add-btn" data-add="${esc(p.id)}">${esc(t("add"))}</button>`;
@@ -1256,12 +1301,12 @@ function shareBtnHtml(p) {
 }
 
 function productCard(p) {
-  const off = discountPct(p);
+  const unit = shortUnit(p.unit);
   return `<article class="p-card">
     <div class="p-img-wrap" data-open="${esc(p.id)}">
       ${imgHtml(p)}
       ${p.badge ? `<span class="p-badge">${esc(p.badge)}</span>` : ""}
-      ${off > 0 ? `<span class="p-off-pill">${esc(t("offPct", { pct: off }))}</span>` : ""}
+      ${unit ? `<span class="unit-badge">${esc(unit)}</span>` : ""}
       ${favBtnHtml(p)}
       ${shareBtnHtml(p)}
     </div>
@@ -1269,7 +1314,6 @@ function productCard(p) {
       <span class="p-name">${esc(displayName(p))}</span>
       ${state.lang !== "ur" && p.urduName ? `<span class="p-urdu" dir="rtl" lang="ur">${esc(p.urduName)}</span>` : ""}
       ${(() => { const a = avgStars(p.id); return a ? `<span class="p-stars">${starsHtml(a.avg)} ${a.avg.toFixed(1)} (${a.count})</span>` : ""; })()}
-      <span class="p-unit">${esc(p.unit || "")}</span>
       ${stockHtml(p)}
       ${priceHtml(p)}
     </div>
@@ -1362,11 +1406,9 @@ function startBannerAuto() {
 }
 
 function renderHomeCategories() {
-  $("homeCategories").innerHTML = state.categories.map((c) => `
-    <button class="cat-chip" data-category="${esc(c.id)}">
-      ${catPhotoHtml(c.id, c.name)}
-      <span class="cat-label">${esc(c.name)}</span>
-    </button>`).join("") || `<p class="empty-sub">${esc(t("noCategories"))}</p>`;
+  $("homeCategories").innerHTML = state.categories.length
+    ? utilCardsHtml() + state.categories.map(catCardHtml).join("")
+    : `<p class="empty-sub">${esc(t("noCategories"))}</p>`;
 }
 
 function offerCategory(o) {
@@ -1453,15 +1495,27 @@ function renderHomeProducts() {
   $("homeProducts").innerHTML = list.map(productCard).join("") || `<p class="empty-sub">${esc(t("noProducts"))}</p>`;
 }
 
+const fmtDateOnly = (iso) => {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" });
+};
+const checkSvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+const chevronSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
 function orderCardHtml(o, compact) {
   const itemCount = (o.items || []).reduce((a, i) => a + (i.qty || 0), 0);
   const names = (o.items || []).map((i) => `${i.name} × ${i.qty}`).join(", ");
+  const delivered = o.status === "delivered";
   return `<div class="order-card ${compact ? "reorder-card" : ""}" data-track-order="${esc(o.number)}">
+    <div class="oc-head">
+      <span class="oc-date">${esc(fmtDateOnly(o.date))}</span>
+      <span class="oc-chevron">${chevronSvg}</span>
+    </div>
     <div class="oc-top">
       <span class="oc-num">${esc(o.number)}</span>
-      <span class="status-pill ${esc(o.status || "pending")}">${esc(statusLabel(o.status))}</span>
+      <span class="status-pill ${esc(o.status || "pending")}">${delivered ? `<span class="oc-check">${checkSvg}</span>` : ""}${esc(statusLabel(o.status))}</span>
     </div>
-    <div class="oc-meta">${esc(fmtDate(o.date))} · ${esc(t("itemsCount", { n: itemCount }))} · ${rs(o.total)}</div>
+    <div class="oc-meta">${esc(t("itemsCount", { n: itemCount }))} · <strong class="oc-price">${rs(o.total)}</strong></div>
     ${!compact && o.deliverySlot ? `<div class="oc-meta">${esc(t("deliverySlotLabel", { slot: o.deliverySlot }))}</div>` : ""}
     ${compact ? "" : `<div class="oc-items">${esc(names)}</div>`}
     <div class="oc-actions">
@@ -1504,11 +1558,8 @@ function renderLoyaltyStrip() {
 
 /* ---------------- Categories ---------------- */
 function renderCategories() {
-  $("allCategories").innerHTML = state.categories.map((c) => `
-    <button class="cat-tile" data-category="${esc(c.id)}">
-      ${catPhotoHtml(c.id, c.name)}
-      <strong>${esc(c.name)}</strong>
-    </button>`).join("") || `<p class="empty-sub">${esc(t("noCategories"))}</p>`;
+  $("allCategories").innerHTML = state.categories.map(catCardHtml).join("")
+    || `<p class="empty-sub">${esc(t("noCategories"))}</p>`;
 }
 
 /* ---------------- Shop ---------------- */
@@ -1598,9 +1649,9 @@ function renderDetail() {
       ${priced && available ? `
         <div class="detail-actions">
           <div class="stepper light">
-            <button id="detailDec" aria-label="${esc(t("decrease"))}">−</button>
+            <button id="detailDec" aria-label="${esc(t("decrease"))}">${decSvg}</button>
             <span class="qty" id="detailQty">${state.detailQty}</span>
-            <button id="detailInc" aria-label="${esc(t("increase"))}">+</button>
+            <button id="detailInc" aria-label="${esc(t("increase"))}">${incSvg}</button>
           </div>
           <button class="btn btn-gold" id="detailAdd">${esc(inCart ? t("updateCart") : t("addToCart"))}</button>
         </div>` : ""}
@@ -1630,9 +1681,9 @@ function renderCart() {
       </div>
       <div class="cart-line-right">
         <div class="stepper light">
-          <button data-dec="${esc(p.id)}" aria-label="${esc(t("decrease"))}">−</button>
+          <button data-dec="${esc(p.id)}" aria-label="${esc(t("decrease"))}">${decSvg}</button>
           <span class="qty">${qty}</span>
-          <button data-inc="${esc(p.id)}" aria-label="${esc(t("increase"))}">+</button>
+          <button data-inc="${esc(p.id)}" aria-label="${esc(t("increase"))}">${incSvg}</button>
         </div>
         <button class="remove-btn" data-remove="${esc(p.id)}">${esc(t("remove"))}</button>
       </div>
@@ -1661,6 +1712,22 @@ function updateCartBadges() {
     const el = $(id);
     el.textContent = n;
     el.classList.toggle("hidden", n === 0);
+  }
+  updateCartBar();
+}
+/* Floating cart bar (Tajir style): pill above the tab bar while the cart
+   has items — count + total on one side, "Basket >>" on the other.
+   Hidden on the cart / checkout / success screens where it is redundant. */
+function updateCartBar() {
+  const bar = $("cartBar");
+  if (!bar) return;
+  const n = cartCount();
+  const show = n > 0 && !["cart", "checkout", "success"].includes(state.screen);
+  bar.classList.toggle("hidden", !show);
+  document.body.classList.toggle("has-cart-bar", show);
+  if (show) {
+    $("cartBarCount").textContent = t("itemsCount", { n });
+    $("cartBarTotal").textContent = rs(cartTotals().total);
   }
 }
 
@@ -2084,9 +2151,9 @@ function renderMonthly() {
       </div>
       <div class="cart-line-right">
         <div class="stepper light">
-          <button data-ml-dec="${esc(p.id)}" aria-label="${esc(t("decrease"))}">−</button>
+          <button data-ml-dec="${esc(p.id)}" aria-label="${esc(t("decrease"))}">${decSvg}</button>
           <span class="qty">${m.qty}</span>
-          <button data-ml-inc="${esc(p.id)}" aria-label="${esc(t("increase"))}">+</button>
+          <button data-ml-inc="${esc(p.id)}" aria-label="${esc(t("increase"))}">${incSvg}</button>
         </div>
         <button class="remove-btn" data-ml-remove="${esc(p.id)}">${esc(t("remove"))}</button>
       </div>
@@ -2180,6 +2247,7 @@ function navTo(screen, opts = {}) {
   document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("active", el.dataset.nav === tabForScreen(screen)));
   window.scrollTo(0, 0);
   syncWaFloat();
+  updateCartBar();
   if (screen === "cart") renderCart();
   if (screen === "checkout") renderCheckout();
   if (screen === "shop") renderShop();
@@ -2198,6 +2266,7 @@ function goBack() {
   document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("active", el.dataset.nav === tabForScreen(prev)));
   window.scrollTo(0, 0);
   syncWaFloat();
+  updateCartBar();
   if (prev === "account") renderAccount();
   refreshProductAreas();
 }
@@ -2403,6 +2472,7 @@ function bindEvents() {
     setTimeout(() => $("shopSearch").focus(), 60);
   });
   $("headerCartBtn").addEventListener("click", () => navTo("cart"));
+  $("cartBar").addEventListener("click", () => navTo("cart"));
   $("shopSearch").addEventListener("input", (e) => { state.shopQuery = e.target.value; renderShop(); });
   $("shopSort").addEventListener("change", (e) => { state.shopSort = e.target.value; renderShop(); });
   $("goCheckoutBtn").addEventListener("click", () => navTo("checkout"));

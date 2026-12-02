@@ -1,5 +1,6 @@
-/* Al-Kareem Cash & Carry — store app styles (v1.2.0 premium)
-   Brand: deep red #6d0f0f + gold #c9a227, clean white surfaces, soft shadows. */
+/* Al-Kareem Cash & Carry — store app styles (v1.7.0 Tajir design language)
+   Brand: deep red #6d0f0f + gold #c9a227 in the places Tajir uses green;
+   clean airy white surfaces, rounded cards, soft shadows, packshots on white. */
 
 :root {
   --red: #6d0f0f;
@@ -8,11 +9,14 @@
   --gold: #c9a227;
   --gold-dark: #a8861d;
   --gold-soft: #f6ecd4;
-  --bg: #f7f4ef;
+  --orange: #f57c00;
+  --save-yellow: #ffd54f;
+  --bg: #f6f6f8;
   --surface: #ffffff;
   --ink: #241a12;
   --muted: #85755f;
   --line: #ece2cf;
+  --qty-bg: #f0f0f2;
   --green: #1e7d46;
   --green-bg: #e6f4ec;
   --wa: #25d366;
@@ -81,12 +85,14 @@ img { display: block; }
   display: inline-flex; align-items: center; justify-content: center;
 }
 .search-row { margin-top: 10px; }
+/* Tajir style: full-width white pill search bar inside the red header band. */
 .search-box {
   display: flex; align-items: center; gap: 8px;
   background: #fff; color: var(--muted);
-  border-radius: 12px; padding: 11px 13px; font-size: .92rem;
-  box-shadow: inset 0 1px 3px rgba(60,40,10,.08);
+  border-radius: 999px; padding: 10px 8px 10px 16px; font-size: .92rem;
+  box-shadow: 0 2px 8px rgba(45,4,4,.25);
 }
+.search-box > svg { color: var(--red); flex: 0 0 auto; }
 .delivery-strip {
   margin-top: 8px; display: flex; align-items: center; gap: 6px;
   color: #f3e2b3; font-size: .78rem; font-weight: 600;
@@ -161,24 +167,40 @@ img { display: block; }
 .cat-scroll::-webkit-scrollbar, .offers-scroll::-webkit-scrollbar, .chip-scroll::-webkit-scrollbar,
 .h-scroll::-webkit-scrollbar, .brand-scroll::-webkit-scrollbar { display: none; }
 
-/* ---------- Category photo tiles ---------- */
-.cat-chip {
-  flex: 0 0 auto; width: 108px; text-align: center;
+/* ---------- Category cards (Tajir style: label on top, packshots below) ---------- */
+.cat-card {
   background: var(--surface); border-radius: var(--radius);
-  padding: 0 0 10px; overflow: hidden; box-shadow: var(--shadow);
+  box-shadow: var(--shadow); padding: 10px 6px 8px;
+  display: flex; flex-direction: column; text-align: center;
 }
-.cat-chip .cat-photo { position: relative; height: 76px; background: var(--gold-soft); }
-.cat-chip .cat-photo img { width: 100%; height: 100%; object-fit: cover; }
-.cat-chip .cat-photo .cat-fallback {
-  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-  color: var(--gold-dark); font-size: 1.6rem; font-weight: 800;
+.cat-card-label {
+  font-size: .8rem; font-weight: 800; line-height: 1.3;
+  min-height: 2.6em; display: flex; align-items: flex-start; justify-content: center;
+  padding: 0 2px;
+}
+.cat-collage {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: #fff; border-radius: var(--radius-sm);
+  height: 88px; padding: 6px; margin-top: 4px;
+}
+.cat-collage.single { grid-template-columns: 1fr; }
+.cat-collage img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.cat-collage .cat-fallback {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center;
+  color: var(--gold-dark); font-size: 1.7rem; font-weight: 800;
 }
 .cat-off {
-  position: absolute; top: 6px; left: 6px;
-  background: var(--green); color: #fff; font-size: .6rem; font-weight: 800;
+  position: absolute; bottom: 6px; left: 6px;
+  background: var(--green); color: #fff; font-size: .58rem; font-weight: 800;
   border-radius: 999px; padding: 2px 7px; letter-spacing: .02em;
 }
-.cat-chip .cat-label { display: block; font-size: .78rem; font-weight: 700; line-height: 1.25; padding: 8px 6px 0; }
+/* Utility cards (Tajir): New Items / My List / Buy Again / Offers */
+.util-ico {
+  height: 88px; margin-top: 4px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.cat-card.util-list { background: linear-gradient(145deg, #d6336c, #b0134f); color: #fff; }
+.cat-card.util-offers { background: #263238; color: #fff; }
 
 /* ---------- Offer cards (image-led) ---------- */
 .offer-card {
@@ -186,8 +208,8 @@ img { display: block; }
   background: var(--surface); border-radius: var(--radius); overflow: hidden;
   box-shadow: var(--shadow); text-align: left; padding: 0;
 }
-.offer-photo { flex: 0 0 38%; position: relative; background: var(--gold-soft); min-height: 118px; }
-.offer-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.offer-photo { flex: 0 0 38%; position: relative; background: #fff; min-height: 118px; }
+.offer-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 10px; }
 .offer-photo .cat-fallback {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   color: var(--gold-dark); font-size: 1.8rem; font-weight: 800;
@@ -215,22 +237,26 @@ img { display: block; }
   overflow: hidden; display: flex; flex-direction: column;
   box-shadow: var(--shadow); height: 100%;
 }
-.p-img-wrap { position: relative; aspect-ratio: 1 / 1; background: #f3ecdc; flex: 0 0 auto; }
-.p-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+/* Tajir picture style: packshot padded on plain white, never full-bleed. */
+.p-img-wrap { position: relative; aspect-ratio: 1 / 1; background: #fff; flex: 0 0 auto; }
+.p-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 14px 14px 20px; }
 .p-img-fallback {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   color: var(--gold-dark); font-size: 2rem; font-weight: 800;
 }
 .p-badge {
-  position: absolute; top: 8px; left: 8px; z-index: 1;
+  position: absolute; bottom: 8px; left: 8px; z-index: 1;
   background: var(--red); color: #fff8ec;
   font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
   border-radius: 999px; padding: 3px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
-.p-off-pill {
-  position: absolute; bottom: 8px; left: 8px; z-index: 1;
-  background: var(--green); color: #fff;
-  font-size: .66rem; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+/* Tajir orange pack-size badge: vertical ribbon hanging from the top edge. */
+.unit-badge {
+  position: absolute; top: 0; right: 10px; z-index: 1;
+  background: var(--orange); color: #fff;
+  font-size: .62rem; font-weight: 800; letter-spacing: .08em;
+  writing-mode: vertical-rl; text-orientation: mixed;
+  padding: 7px 3px 8px; border-radius: 0 0 6px 6px;
   box-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
 .p-body { padding: 10px 10px 4px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
@@ -245,6 +271,12 @@ img { display: block; }
 .p-price { font-weight: 800; color: var(--ink); font-size: 1rem; }
 .p-was { color: var(--muted); font-size: .78rem; text-decoration: line-through; }
 .p-off { color: var(--green); font-size: .7rem; font-weight: 800; }
+/* Tajir yellow savings pill under the price (real wasPrice maths only). */
+.save-pill {
+  flex-basis: 100%; align-self: flex-start;
+  background: var(--save-yellow); color: #5d4300;
+  font-size: .68rem; font-weight: 800; border-radius: 999px; padding: 2px 9px; margin-top: 3px;
+}
 .p-stock { font-size: .72rem; color: var(--green); font-weight: 700; }
 .p-stock.out { color: #b3261e; }
 .p-actions { padding: 6px 10px 10px; display: flex; justify-content: flex-end; min-height: 44px; align-items: center; }
@@ -252,9 +284,10 @@ img { display: block; }
 .add-btn {
   border: 1.5px solid var(--red); color: var(--red); background: #fff;
   font-weight: 800; font-size: .82rem; letter-spacing: .03em;
-  border-radius: var(--radius-sm); padding: 7px 16px; min-width: 84px;
+  border-radius: 999px; padding: 7px 16px; min-width: 84px;
   box-shadow: 0 1px 4px rgba(109,15,15,.12);
 }
+.p-actions .stepper { flex: 1; justify-content: space-between; }
 .add-btn:active { transform: scale(.96); background: #fdf3e3; }
 .add-btn[disabled] { border-color: var(--line); color: var(--muted); box-shadow: none; }
 
@@ -271,19 +304,24 @@ img { display: block; }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: .55; pointer-events: none; }
 
+/* Tajir quantity stepper: white rounded bar, red down/up arrows,
+   quantity in a light-grey centre box. */
 .stepper {
   display: inline-flex; align-items: center; gap: 2px;
-  background: var(--red); border-radius: var(--radius-sm); padding: 3px;
-  box-shadow: 0 2px 8px rgba(109,15,15,.25);
+  background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 3px;
+  box-shadow: var(--shadow);
 }
 .stepper button {
-  width: 30px; height: 30px; border-radius: 7px; color: #fff8ec;
-  font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%; color: var(--red);
+  display: flex; align-items: center; justify-content: center;
 }
-.stepper .qty { min-width: 26px; text-align: center; color: #fff8ec; font-weight: 800; font-size: .9rem; }
-.stepper.light { background: #fff; border: 1.5px solid var(--line); box-shadow: none; }
-.stepper.light button { color: var(--red); }
-.stepper.light .qty { color: var(--ink); }
+.stepper button:active { background: var(--gold-soft); }
+.stepper .qty {
+  min-width: 36px; text-align: center; color: var(--ink);
+  background: var(--qty-bg); border-radius: 999px; padding: 5px 6px;
+  font-weight: 800; font-size: .9rem;
+}
+.stepper.light { box-shadow: none; }
 
 /* ---------- Brand tiles ---------- */
 .brand-tile {
@@ -311,32 +349,23 @@ img { display: block; }
 }
 .trust-item svg { color: var(--gold-dark); }
 
-/* ---------- Categories tab ---------- */
-.cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-@media (min-width: 560px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
-.cat-tile {
-  background: var(--surface); border-radius: var(--radius);
-  padding: 0 0 12px; text-align: center; box-shadow: var(--shadow); overflow: hidden;
-}
-.cat-tile .cat-photo { position: relative; height: 104px; background: var(--gold-soft); }
-.cat-tile .cat-photo img { width: 100%; height: 100%; object-fit: cover; }
-.cat-tile .cat-photo .cat-fallback {
-  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-  color: var(--gold-dark); font-size: 2rem; font-weight: 800;
-}
-.cat-tile strong { display: block; font-size: .95rem; padding: 10px 8px 0; }
+/* ---------- Category grid (home + Categories tab, Tajir 3-column) ---------- */
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 560px) { .cat-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 720px) { .cat-grid { grid-template-columns: repeat(5, 1fr); } }
 
 /* ---------- Shop tools ---------- */
 .shop-tools { display: flex; gap: 8px; margin-bottom: 10px; }
 .search-input-wrap {
   flex: 1; display: flex; align-items: center; gap: 8px;
-  background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; color: var(--muted);
+  background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px 0 14px; color: var(--muted);
   box-shadow: var(--shadow);
 }
+.search-input-wrap > svg { color: var(--red); flex: 0 0 auto; }
 .search-input-wrap input { flex: 1; border: none; outline: none; background: none; padding: 11px 0; color: var(--ink); min-width: 0; }
 #shopSort {
-  border: 1px solid var(--line); border-radius: 12px; background: #fff;
-  padding: 0 8px; max-width: 42%; color: var(--ink); box-shadow: var(--shadow);
+  border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  padding: 0 10px; max-width: 42%; color: var(--ink); box-shadow: var(--shadow);
 }
 .chip {
   flex: 0 0 auto; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
@@ -346,8 +375,9 @@ img { display: block; }
 .chip.brand-chip { background: var(--gold-soft); border-color: var(--gold); color: var(--red-dark); }
 
 /* ---------- Product detail ---------- */
-.detail-img { border-radius: var(--radius); overflow: hidden; background: #f3ecdc; aspect-ratio: 1 / 1; position: relative; box-shadow: var(--shadow); }
-.detail-img img { width: 100%; height: 100%; object-fit: cover; }
+.detail-img { border-radius: var(--radius); overflow: hidden; background: #fff; aspect-ratio: 1 / 1; position: relative; box-shadow: var(--shadow); }
+.detail-img img { width: 100%; height: 100%; object-fit: contain; padding: 22px; }
+.detail-price { flex-wrap: wrap; }
 .detail-body { padding: 16px 2px; }
 .detail-body h2 { margin: 0 0 2px; font-size: 1.35rem; font-weight: 800; }
 .detail-urdu { color: var(--muted); font-size: 1rem; margin: 0 0 8px; }
@@ -365,7 +395,7 @@ img { display: block; }
   border-radius: var(--radius); padding: 10px; margin-bottom: 10px; align-items: center;
   box-shadow: var(--shadow);
 }
-.cart-line img, .cart-line .p-img-fallback { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #f3ecdc; flex: 0 0 auto; font-size: 1.3rem; }
+.cart-line img, .cart-line .p-img-fallback { width: 64px; height: 64px; border-radius: 12px; object-fit: contain; padding: 5px; background: #fff; flex: 0 0 auto; font-size: 1.3rem; }
 .cart-line-info { flex: 1; min-width: 0; }
 .cart-line-info strong { display: block; font-size: .92rem; }
 .cart-line-info .p-unit { display: block; }
@@ -475,7 +505,7 @@ img { display: block; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 .skel-banner { width: 100%; aspect-ratio: 16 / 8; min-height: 150px; flex: 0 0 100%; }
 .skel-card { aspect-ratio: 3 / 4; }
-.skel-cat { width: 108px; height: 116px; flex: 0 0 auto; }
+.skel-cat { height: 150px; }
 .skel-hcard { width: 152px; aspect-ratio: 3 / 4; flex: 0 0 auto; }
 .skel-offer { width: 82%; height: 118px; flex: 0 0 auto; }
 .skel-brand { width: 104px; height: 104px; flex: 0 0 auto; }
@@ -639,12 +669,22 @@ img { display: block; }
   background: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
   box-shadow: var(--shadow); text-align: left; width: 100%;
 }
+.order-card .oc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 5px; }
+.order-card .oc-date { font-weight: 800; font-size: .95rem; }
+.order-card .oc-chevron { color: var(--muted); display: inline-flex; }
 .order-card .oc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .order-card .oc-num { font-weight: 800; font-size: .98rem; color: var(--red); }
+.order-card .oc-price { color: var(--ink); }
 .status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
   font-size: .66rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
   border-radius: 999px; padding: 3px 9px; background: var(--gold-soft); color: var(--red-dark);
   white-space: nowrap;
+}
+.oc-check {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--green); color: #fff; flex: 0 0 auto;
 }
 .status-pill.delivered { background: var(--green-bg); color: var(--green); }
 .status-pill.cancelled { background: #fdecea; color: #b3261e; }
@@ -688,7 +728,7 @@ img { display: block; }
 
 /* ---------- Favorites ---------- */
 .fav-btn {
-  position: absolute; top: 8px; right: 8px; z-index: 2;
+  position: absolute; top: 8px; left: 8px; z-index: 2;
   width: 32px; height: 32px; border-radius: 50%;
   background: rgba(255,255,255,.92); color: var(--muted);
   display: flex; align-items: center; justify-content: center;
@@ -732,6 +772,26 @@ img { display: block; }
   font-size: .66rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
   border-radius: 999px; padding: 3px 10px; white-space: nowrap;
 }
+
+/* ---------- Floating cart bar (Tajir style) ---------- */
+.cart-bar {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  width: min(732px, calc(100% - 28px));
+  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px);
+  z-index: 44;
+  background: var(--red); color: #fff8ec;
+  border-radius: 999px; padding: 13px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: 0 10px 26px rgba(77,10,10,.4);
+  font-weight: 800; font-size: .95rem;
+  animation: fadeIn .2s ease;
+}
+.cart-bar:active { transform: translateX(-50%) scale(.98); }
+.cart-bar-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cart-bar-right { white-space: nowrap; }
+body.has-cart-bar .wa-float { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 86px); }
+body.has-cart-bar .toast { bottom: calc(var(--tab-h) + 86px); }
+body.has-cart-bar #screens { padding-bottom: calc(var(--tab-h) + 104px); }
 
 /* ---------- WhatsApp float ---------- */
 .wa-float {
@@ -795,8 +855,8 @@ img { display: block; }
   box-shadow: var(--shadow); margin-bottom: 14px; border: 1.5px solid var(--gold-soft);
 }
 .h-scroll .gift-card { flex: 0 0 258px; margin-bottom: 0; }
-.gift-photo { position: relative; height: 120px; background: var(--gold-soft); }
-.gift-photo img { width: 100%; height: 100%; object-fit: cover; }
+.gift-photo { position: relative; height: 120px; background: #fff; }
+.gift-photo img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
 .gift-ribbon {
   position: absolute; top: 10px; left: 10px;
   background: linear-gradient(180deg, var(--gold), var(--gold-dark)); color: #3a0606;
@@ -919,7 +979,7 @@ img { display: block; }
 
 /* ---------- Share buttons ---------- */
 .share-btn {
-  position: absolute; top: 46px; right: 8px; z-index: 2;
+  position: absolute; top: 46px; left: 8px; z-index: 2;
   width: 32px; height: 32px; border-radius: 50%;
   background: rgba(255,255,255,.92); color: var(--muted);
   display: flex; align-items: center; justify-content: center;
@@ -949,11 +1009,12 @@ html[dir="rtl"] body {
 }
 html[dir="rtl"] .p-name { line-height: 1.8; min-height: 3.6em; }
 html[dir="rtl"] .back-btn svg { transform: scaleX(-1); }
-html[dir="rtl"] .fav-btn { right: auto; left: 8px; }
-html[dir="rtl"] .share-btn { right: auto; left: 8px; }
+html[dir="rtl"] .fav-btn { left: auto; right: 8px; }
+html[dir="rtl"] .share-btn { left: auto; right: 8px; }
+html[dir="rtl"] .unit-badge { right: auto; left: 10px; }
 html[dir="rtl"] .p-badge { left: auto; right: 8px; }
-html[dir="rtl"] .p-off-pill { left: auto; right: 8px; }
 html[dir="rtl"] .cat-off { left: auto; right: 6px; }
+html[dir="rtl"] .oc-chevron svg { transform: scaleX(-1); }
 html[dir="rtl"] .gift-ribbon { left: auto; right: 10px; }
 html[dir="rtl"] .drop-alert .drop-close { right: auto; left: 8px; }
 html[dir="rtl"] .wa-float { right: auto; left: 16px; }
@@ -974,6 +1035,7 @@ html[dir="rtl"] input[type="tel"], html[dir="rtl"] #trackNumber { direction: ltr
   --ink: #f3e9d8;
   --muted: #b39a78;
   --line: #3a2c1e;
+  --qty-bg: #3a2c1e;
   --gold-soft: #3a2c14;
   --green: #3fae6a;
   --green-bg: #14301f;
@@ -1006,10 +1068,16 @@ html[dir="rtl"] input[type="tel"], html[dir="rtl"] #trackNumber { direction: ltr
 :root[data-theme="dark"] .detail-fav-btn,
 :root[data-theme="dark"] .review-form textarea { background: var(--surface); }
 :root[data-theme="dark"] .add-btn:active { background: var(--gold-soft); }
+:root[data-theme="dark"] .stepper { background: var(--surface); }
+:root[data-theme="dark"] .stepper button { color: #e08a7a; }
+/* Product pictures stay on plain white in dark mode too (Tajir packshots). */
 :root[data-theme="dark"] .p-img-wrap,
 :root[data-theme="dark"] .detail-img,
 :root[data-theme="dark"] .cart-line img,
-:root[data-theme="dark"] .cart-line .p-img-fallback { background: #2e2115; }
+:root[data-theme="dark"] .cart-line .p-img-fallback,
+:root[data-theme="dark"] .cat-collage,
+:root[data-theme="dark"] .offer-photo,
+:root[data-theme="dark"] .gift-photo { background: #fff; }
 :root[data-theme="dark"] .more-row { border-top-color: var(--line); }
 :root[data-theme="dark"] .segmented,
 :root[data-theme="dark"] .fd-bar { background: #2e2115; }
