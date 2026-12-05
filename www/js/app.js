@@ -1127,7 +1127,7 @@ function applyStaticStrings() {
   document.querySelectorAll("#langSeg .seg-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.lang === state.lang));
   const av = $("appVersion");
-  if (av) av.textContent = t("appVersion", { v: "1.7.2" });
+  if (av) av.textContent = t("appVersion", { v: "1.7.3" });
 }
 function setLanguage(lang) {
   state.lang = lang === "ur" ? "ur" : "en";

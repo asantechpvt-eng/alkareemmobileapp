@@ -9,7 +9,31 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.7.2 (Android versionCode 10)
+- Version: 1.7.3 (Android versionCode 11)
+
+## v1.7.3 — mobile-parity polish (Dec 6, 2026)
+
+Owner checked on his phone: "mobile view m same ni h". Code-level
+mobile audit at 360/390/420px (the cloud browser cannot render a
+true 390px viewport) — desktop-column compares already passed, so
+these fixes are phone-width-specific:
+
+- **Header**: compact Tajir-style on ≤560px — slim brand row (26px
+  mark), search pill directly below, delivery strip thinned to one
+  line. Header drops from ~140px to ~107px; `syncHeaderHeight()`
+  measures the real header so screen padding stays correct.
+- **Banner**: at 390px the packshot tiles shrank (50/58/50px) so
+  text gets ~55% of the width — headline stays big and bold, no
+  overlap; extra step-down at ≤380px.
+- **Category grid**: larger collages (92px, tighter padding/gaps),
+  smaller labels, equal heights.
+- **Product cards**: tighter body padding at rail (152px, ~2.3
+  cards peek at 390px) and grid (~177px) widths; stepper/buttons
+  sized to fit without cramping.
+- **Basket/tab bars**: slimmer basket pill, tab labels fit at
+  360px, WhatsApp float smaller and clear of card buttons.
+- **Detail page**: price row, stepper + Update Cart fit 390px.
+- RTL: search pill padding mirrored. All features/data unchanged.
 
 ## v1.7.2 — re-compare fixes (Dec 6, 2026)
 

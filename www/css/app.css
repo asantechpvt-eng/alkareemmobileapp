@@ -1,4 +1,4 @@
-/* Al-Kareem Cash & Carry — store app styles (v1.7.1 Tajir design language)
+/* Al-Kareem Cash & Carry — store app styles (v1.7.3 Tajir design language, mobile-parity polish)
    Primary color: Tajir green (header band, search icon, category labels,
    stepper arrows, floating Basket bar, active states) on clean white —
    Alkareem name/logo/products unchanged; gold survives only in the AK mark.
@@ -1185,3 +1185,118 @@ html[dir="rtl"] input[type="tel"], html[dir="rtl"] #trackNumber { direction: ltr
 :root[data-theme="dark"] .detail-fav-btn.active { border-color: #6e2a20; }
 :root[data-theme="dark"] .pay-option.active { color: #9be7b4; }
 :root[data-theme="dark"] .coupon-box input { background: var(--surface); }
+
+/* ============================================================
+   v1.7.3 — Mobile-parity polish (≤560px, tuned at 360/390/420)
+   Owner checked on his phone: "mobile view m same ni h".
+   Desktop-column compares passed, so these fixes target the
+   phone-width gaps vs Tajir's mobile design: a compact
+   search-dominated header, banner text/tiles that fit 390px,
+   larger category collages, and rails/cards that breathe.
+   syncHeaderHeight() measures the real header, so #screens
+   padding stays correct at every width automatically.
+   ============================================================ */
+
+/* RTL: mirror the search pill's asymmetric padding (magnifier side). */
+html[dir="rtl"] .search-box { padding: 10px 16px 10px 8px; }
+html[dir="rtl"] .search-input-wrap { padding: 0 14px 0 8px; }
+
+@media (max-width: 560px) {
+  /* --- 1. Compact Tajir-style header: slim brand row, search pill
+         directly below, delivery strip thinned to one line. --- */
+  .app-header { padding: calc(6px + env(safe-area-inset-top)) 12px 8px; }
+  .brand-mark { width: 26px; height: 26px; border-radius: 7px; }
+  .brand { gap: 7px; }
+  .brand-name { font-size: .88rem; }
+  .brand-loc { font-size: .68rem; }
+  .icon-btn { padding: 4px; }
+  .search-row { margin-top: 7px; }
+  .search-box { padding: 8px 6px 8px 14px; font-size: .88rem; }
+  html[dir="rtl"] .search-box { padding: 8px 14px 8px 6px; }
+  .delivery-strip {
+    margin-top: 5px; font-size: .72rem; gap: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .announcement { margin-top: 6px; padding: 5px 8px; font-size: .78rem; }
+
+  /* --- Screens: a little more content width on phones --- */
+  #screens { padding-left: 12px; padding-right: 12px; }
+  .section-head { margin: 18px 0 10px; }
+  .section-head h2 { font-size: 1.05rem; }
+
+  /* --- 2. Banner: text ~55% / tiles ~45% at 390px, headline stays
+         BIG, nothing overlaps. Content width at 390 = 366px
+         (390 − 2×12 padding); tiles 50+58+50 + gaps 10 + side
+         padding 14 ≈ 182px, leaving ~184px for text. --- */
+  .banner-content { padding: 12px 2px 12px 14px; }
+  html[dir="rtl"] .banner-content { padding: 12px 14px 12px 2px; }
+  .banner-content h3 { font-size: 1.32rem; }
+  .banner-content p { font-size: .8rem; margin-bottom: 9px; }
+  .banner-off { font-size: .68rem; padding: 2px 8px; margin-bottom: 6px; }
+  .banner-cta { font-size: .8rem; padding: 7px 14px; }
+  .banner-packs { gap: 5px; padding: 10px 10px 10px 2px; }
+  html[dir="rtl"] .banner-packs { padding: 10px 2px 10px 10px; }
+  .banner-pack { width: 50px; height: 68px; border-radius: 10px; }
+  .banner-pack:nth-child(2) { width: 58px; height: 80px; }
+  .banner-pack img { padding: 5px; }
+
+  /* --- 3. Category grid (3 cols): bigger collages, less chrome.
+         Card at 390 = (366 − 2×10) / 3 ≈ 115px; collage minis
+         grow from ~49px to ~53px wide. --- */
+  .cat-card { padding: 8px 4px 6px; }
+  .cat-card-label { font-size: .7rem; min-height: 2.5em; }
+  .cat-collage { height: 92px; gap: 3px; padding: 4px; }
+  .cat-collage img { padding: 4%; }
+  .util-ico { height: 92px; }
+
+  /* --- 4+5. Product cards at rail (152px) and grid (~177px)
+         widths: tighter body padding so text/prices/stepper
+         never cramp. Rail maths at 390: (366+12)/(152+12) ≈ 2.3
+         cards visible — Tajir-style peek. --- */
+  .p-body { padding: 8px 8px 3px; }
+  .p-name { font-size: .84rem; }
+  .p-price { font-size: .95rem; }
+  .p-actions { padding: 5px 8px 8px; min-height: 42px; }
+  .add-btn { min-width: 78px; padding: 7px 12px; font-size: .8rem; }
+  .stepper button { width: 28px; height: 28px; }
+  .stepper .qty { min-width: 32px; padding: 4px 5px; font-size: .86rem; }
+  .fav-btn, .share-btn { width: 30px; height: 30px; }
+  .share-btn { top: 43px; }
+
+  /* --- 6. Basket bar + tab bar + WhatsApp float at 390px --- */
+  .cart-bar { padding: 11px 14px; font-size: .9rem; width: calc(100% - 24px); }
+  .tab { font-size: .68rem; }
+  .wa-float { width: 50px; height: 50px; right: 12px; }
+  html[dir="rtl"] .wa-float { right: auto; left: 12px; }
+  body.has-cart-bar .wa-float { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 118px); }
+
+  /* --- 7. Detail page at 390px: stepper + Update Cart fit --- */
+  .detail-body h2 { font-size: 1.22rem; }
+  .detail-price .p-price { font-size: 1.35rem; }
+  .detail-actions { gap: 8px; }
+  .detail-actions .btn { padding: 12px 10px; font-size: .9rem; }
+  .detail-fav-btn, .detail-share-btn { width: 38px; height: 38px; }
+
+  /* --- Misc mobile breathing room --- */
+  .offer-card { flex-basis: 86%; }
+  .h-scroll .gift-card { flex-basis: 242px; }
+  .trust-strip { padding: 13px 6px; }
+  .trust-item { font-size: .72rem; }
+  .loyalty-strip { font-size: .82rem; padding: 10px 12px; }
+  .monthly-banner { padding: 11px 12px; }
+  .cart-line img, .cart-line .p-img-fallback { width: 56px; height: 56px; }
+}
+
+/* Small phones (≤380px, incl. 360px): banner headline steps down
+   one notch and tiles shrink so text never collides at 360px
+   (content 336px; tiles ≈ 168px, text ≈ 168px). */
+@media (max-width: 380px) {
+  .banner-content h3 { font-size: 1.18rem; }
+  .banner-content p { font-size: .76rem; }
+  .banner-pack { width: 46px; height: 62px; }
+  .banner-pack:nth-child(2) { width: 54px; height: 74px; }
+  .brand-name { font-size: .84rem; }
+  .cat-collage { height: 84px; }
+  .util-ico { height: 84px; }
+  .tab { font-size: .64rem; }
+}
