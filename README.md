@@ -9,7 +9,35 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.7.0 (Android versionCode 8)
+- Version: 1.7.1 (Android versionCode 9)
+
+## v1.7.1 — Tajir green + compare fixes (owner order Dec 6, 2026)
+
+Visual comparison vs Tajir closed the remaining gaps. **Primary color is
+now Tajir green** (`#1fa84a` family) everywhere Alkareem red was primary —
+header band, search icon, category labels, stepper arrows, floating
+Basket bar, active dots/tabs, buttons — on a white page background.
+Alkareem name, AK logo mark, products, prices and all features unchanged;
+gold survives only in the logo mark.
+
+- **Banners**: bright full-bleed Tajir-style composites — saturated
+  background per slide, big bold headline, real product packshots grouped
+  in white tiles (contain, never cropped — the Tapal slide no longer
+  crops/duplicates). Every slide carries a pill: real max category
+  discount from `wasPrice`, or "Premium Quality" when none exists.
+- **Pictures**: every product picture padded on plain white
+  (contain + white background) — cards, detail, cart, offers, gift packs,
+  category collages, banners, onboarding. Nothing edge-to-edge.
+- **Category cards**: uniform 2×2 mini-packshot grid (padded cells when a
+  category has fewer photos), smaller labels so two-line names like
+  "Ghee & Cooking Oil" fit without cramping; equal card heights.
+- **Page background**: white (was light grey); cards keep soft shadow +
+  subtle border so they read on white. Dark mode: green accents on dark.
+- **Basket bar**: scroll content now clears the floating bar by a full
+  bar-height + margin; toast sits above it.
+- **Grammar**: cart bar says "1 item" (singular), both languages.
+- **Save pill**: small auto-width yellow label under the price
+  (was full card width).
 
 ## v1.7.0 — Tajir design language (owner order Dec 2, 2026)
 

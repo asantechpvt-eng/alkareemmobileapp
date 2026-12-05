@@ -127,7 +127,7 @@ const STRINGS = {
     trackNeedBoth: "Please enter the order number and mobile number.",
     orderNotFound: "Order not found. Please check the order number and mobile number.",
     serverError: "Could not reach the store server. Please check your connection and try again.",
-    placed: "Placed {date}", itemsCount: "{n} items",
+    placed: "Placed {date}", itemsCount: "{n} items", itemsCountOne: "1 item", premiumQuality: "Premium Quality",
     stPending: "Order Placed", stConfirmed: "Confirmed", stPacked: "Packed", stDelivered: "Delivered", stCancelled: "Cancelled",
     more: "More", myAccount: "My Account", addNumberFaster: "Add your number for faster checkout",
     branch1: "Branch 1", branch2: "Branch 2", phone: "Phone", deliveryLabel: "Delivery", deliveryArea: "Delivery Area",
@@ -276,7 +276,7 @@ const STRINGS = {
     trackNeedBoth: "براہ کرم آرڈر نمبر اور موبائل نمبر لکھیں۔",
     orderNotFound: "آرڈر نہیں ملا۔ براہ کرم آرڈر نمبر اور موبائل نمبر چیک کریں۔",
     serverError: "اسٹور سرور سے رابطہ نہیں ہوا۔ براہ کرم کنکشن چیک کر کے دوبارہ کوشش کریں۔",
-    placed: "{date} کو آرڈر ہوا", itemsCount: "{n} آئٹمز",
+    placed: "{date} کو آرڈر ہوا", itemsCount: "{n} آئٹمز", itemsCountOne: "1 آئٹم", premiumQuality: "اعلیٰ معیار",
     stPending: "آرڈر ہو گیا", stConfirmed: "کنفرم ہو گیا", stPacked: "پیک ہو گیا", stDelivered: "ڈیلیور ہو گیا", stCancelled: "منسوخ ہو گیا",
     more: "مزید", myAccount: "میرا اکاؤنٹ", addNumberFaster: "تیز چیک آؤٹ کے لیے اپنا نمبر شامل کریں",
     branch1: "برانچ 1", branch2: "برانچ 2", phone: "فون", deliveryLabel: "ڈیلیوری", deliveryArea: "ڈیلیوری علاقہ",
@@ -462,9 +462,15 @@ function catCollageHtml(catId, name) {
   if (!imgs.length) {
     return `<span class="cat-collage single"><span class="cat-fallback">${esc((name || "?").trim().charAt(0))}</span>${badge}</span>`;
   }
+  if (imgs.length === 1) {
+    return `<span class="cat-collage single"><img src="${esc(imgs[0])}" alt="${esc(name)}" loading="lazy" onerror="this.remove()" />${badge}</span>`;
+  }
+  /* Uniform 2×2 mini-grid: categories with 2–3 photos get empty white
+     cells so every card's picture area looks the same. */
   const cells = imgs.map((url) =>
-    `<img src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.remove()" />`).join("");
-  return `<span class="cat-collage ${imgs.length === 1 ? "single" : ""}">${cells}${badge}</span>`;
+    `<img src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.remove()" />`).join("")
+    + `<span></span>`.repeat(4 - imgs.length);
+  return `<span class="cat-collage">${cells}${badge}</span>`;
 }
 /* Tajir-style category card: label on top, packshot collage below. */
 function catCardHtml(c) {
@@ -1121,7 +1127,7 @@ function applyStaticStrings() {
   document.querySelectorAll("#langSeg .seg-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.lang === state.lang));
   const av = $("appVersion");
-  if (av) av.textContent = t("appVersion", { v: "1.7.0" });
+  if (av) av.textContent = t("appVersion", { v: "1.7.1" });
 }
 function setLanguage(lang) {
   state.lang = lang === "ur" ? "ur" : "en";
@@ -1259,12 +1265,13 @@ function imgHtml(p, cls) {
 function priceHtml(p) {
   if (!isPriced(p)) return "";
   let html = `<span class="p-price">${rs(p.price)}</span>`;
+  let pill = "";
   if (typeof p.wasPrice === "number" && p.wasPrice > p.price) {
     html += `<span class="p-was">${rs(p.wasPrice)}</span>`;
-    /* Yellow "Save Rs X" pill — real maths from wasPrice/price only. */
-    html += `<span class="save-pill">${esc(t("giftSave", { amount: rs(p.wasPrice - p.price) }))}</span>`;
+    /* Small yellow "Save Rs X" pill under the price — real maths only. */
+    pill = `<span class="save-pill">${esc(t("giftSave", { amount: rs(p.wasPrice - p.price) }))}</span>`;
   }
-  return `<div class="p-price-row">${html}</div>`;
+  return `<div class="p-price-row">${html}</div>${pill}`;
 }
 
 function stockHtml(p) {
@@ -1333,17 +1340,31 @@ function refreshProductAreas() {
 }
 
 /* ---------------- Home ---------------- */
+/* Tajir-style banner slides: saturated full-bleed background per slide,
+   bold headline, and real product packshots grouped in white tiles.
+   The pill shows the real max discount of the category, or a plain
+   "Premium Quality" label when the category has no discount — % is
+   always computed from real wasPrice data, never invented. */
 const BANNER_DEFS = [
-  { cat: "rice", headline: "Rice Deals", sub: "Premium Basmati & Steam Rice" },
-  { cat: "tea", headline: "Tapal Danedar", sub: "Pakistan's Favourite Chai" },
-  { cat: "dry-fruits", headline: "Premium Dry Fruits", sub: "Almonds, Cashews & More" },
+  { cat: "rice", headline: "Rice Deals", sub: "Premium Basmati & Steam Rice", bg: "linear-gradient(120deg,#0e7a34,#1fa84a 60%,#35c463)" },
+  { cat: "tea", headline: "Tapal Danedar", sub: "Pakistan's Favourite Chai", bg: "linear-gradient(120deg,#8e1414,#c62828 60%,#e04444)" },
+  { cat: "dry-fruits", headline: "Premium Dry Fruits", sub: "Almonds, Cashews & More", bg: "linear-gradient(120deg,#7a4a00,#b7791f 60%,#d9a441)" },
 ];
+const BANNER_BG_DEFAULT = "linear-gradient(120deg,#0e7a34,#1fa84a 60%,#35c463)";
+/* Up to 3 real packshots of a category for the banner composite —
+   best-discounted first, then badged, then any with a photo. */
+function bannerPhotos(catId, lead) {
+  const list = catProducts(catId).filter((p) => imgUrl(p))
+    .sort((a, b) => discountPct(b) - discountPct(a) || (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+  const ordered = lead ? [lead, ...list.filter((p) => p.id !== lead.id)] : list;
+  return ordered.slice(0, 3).map((p) => imgUrl(p));
+}
 function bannerSlides() {
   const slides = [];
   for (const def of BANNER_DEFS) {
     const rep = catRepProduct(def.cat);
     if (!rep) continue;
-    slides.push({ ...def, photo: imgUrl(rep), off: catMaxOff(def.cat) });
+    slides.push({ ...def, photos: bannerPhotos(def.cat, rep), off: catMaxOff(def.cat) });
   }
   if (slides.length < 2) {
     // Fallback: top discounted products as slides.
@@ -1351,31 +1372,34 @@ function bannerSlides() {
       .sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 3);
     for (const p of deals) {
       if (slides.some((s) => s.cat === p.category)) continue;
-      slides.push({ cat: p.category, headline: p.name, sub: categoryName(p.category), photo: imgUrl(p), off: discountPct(p) });
+      slides.push({ cat: p.category, headline: p.name, sub: categoryName(p.category), bg: BANNER_BG_DEFAULT, photos: bannerPhotos(p.category, p), off: discountPct(p) });
     }
   }
   return slides.slice(0, 3);
+}
+function bannerPillHtml(off) {
+  return `<span class="banner-off">${esc(off > 0 ? t("upToOff", { pct: off }) : t("premiumQuality"))}</span>`;
 }
 function renderBanner() {
   const slides = bannerSlides();
   const wrap = $("bannerCarousel");
   if (!slides.length) {
-    wrap.innerHTML = `<div class="banner-slide"><div class="banner-shade"></div>
+    wrap.innerHTML = `<div class="banner-slide">
       <div class="banner-content"><h3>${esc(t("bannerFallbackTitle"))}</h3><p>${esc(t("bannerFallbackSub"))}</p>
       <button class="banner-cta" data-nav="shop">${esc(t("shopNow"))}</button></div></div>`;
     $("bannerDots").innerHTML = "";
     return;
   }
   wrap.innerHTML = slides.map((s) => `
-    <div class="banner-slide">
-      <img class="banner-photo" src="${esc(s.photo)}" alt="${esc(s.headline)}" onerror="this.remove()" />
-      <div class="banner-shade"></div>
+    <div class="banner-slide" style="background:${esc(s.bg || BANNER_BG_DEFAULT)}">
       <div class="banner-content">
-        ${s.off > 0 ? `<span class="banner-off">${esc(t("upToOff", { pct: s.off }))}</span>` : ""}
+        ${bannerPillHtml(s.off)}
         <h3>${esc(s.headline)}</h3>
         <p>${esc(s.sub)}</p>
         <button class="banner-cta" data-category="${esc(s.cat)}">${esc(t("shopNow"))}</button>
       </div>
+      <div class="banner-packs">${(s.photos || []).map((url) =>
+        `<span class="banner-pack"><img src="${esc(url)}" alt="${esc(s.headline)}" loading="lazy" onerror="this.parentElement.remove()" /></span>`).join("")}</div>
     </div>`).join("");
   $("bannerDots").innerHTML = slides.map((_, i) =>
     `<button data-dot="${i}" class="${i === 0 ? "active" : ""}" aria-label="${esc(t("bannerAria", { n: i + 1 }))}"></button>`).join("");
@@ -1515,7 +1539,7 @@ function orderCardHtml(o, compact) {
       <span class="oc-num">${esc(o.number)}</span>
       <span class="status-pill ${esc(o.status || "pending")}">${delivered ? `<span class="oc-check">${checkSvg}</span>` : ""}${esc(statusLabel(o.status))}</span>
     </div>
-    <div class="oc-meta">${esc(t("itemsCount", { n: itemCount }))} · <strong class="oc-price">${rs(o.total)}</strong></div>
+    <div class="oc-meta">${esc(itemCount === 1 ? t("itemsCountOne") : t("itemsCount", { n: itemCount }))} · <strong class="oc-price">${rs(o.total)}</strong></div>
     ${!compact && o.deliverySlot ? `<div class="oc-meta">${esc(t("deliverySlotLabel", { slot: o.deliverySlot }))}</div>` : ""}
     ${compact ? "" : `<div class="oc-items">${esc(names)}</div>`}
     <div class="oc-actions">
@@ -1726,7 +1750,7 @@ function updateCartBar() {
   bar.classList.toggle("hidden", !show);
   document.body.classList.toggle("has-cart-bar", show);
   if (show) {
-    $("cartBarCount").textContent = t("itemsCount", { n });
+    $("cartBarCount").textContent = n === 1 ? t("itemsCountOne") : t("itemsCount", { n });
     $("cartBarTotal").textContent = rs(cartTotals().total);
   }
 }
