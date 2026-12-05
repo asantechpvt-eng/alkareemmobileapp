@@ -9,7 +9,21 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.7.1 (Android versionCode 9)
+- Version: 1.7.2 (Android versionCode 10)
+
+## v1.7.2 — re-compare fixes (Dec 6, 2026)
+
+- Basket bar total bug fixed: with a persisted cart the floating bar
+  showed "1 item · Rs 0" on load (prices resolve through the product
+  list, which loads after the first paint). The bar now repaints after
+  data load and never paints Rs 0 for a non-empty cart.
+- Tapal banner slide now shows 3 tilted packshot tiles like the other
+  slides (tea has one product in the data, so the other two tiles are
+  real chai companions: sugar + mithai).
+- Basket bar / toast / WhatsApp float clearance increased so floating
+  elements never cover card content; toast sits directly above the bar.
+- Every product picture padded on plain white (10% padding, contain).
+- Save pill: small auto-width label with slightly larger text.
 
 ## v1.7.1 — Tajir green + compare fixes (owner order Dec 6, 2026)
 

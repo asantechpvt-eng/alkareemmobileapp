@@ -1127,7 +1127,7 @@ function applyStaticStrings() {
   document.querySelectorAll("#langSeg .seg-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.lang === state.lang));
   const av = $("appVersion");
-  if (av) av.textContent = t("appVersion", { v: "1.7.1" });
+  if (av) av.textContent = t("appVersion", { v: "1.7.2" });
 }
 function setLanguage(lang) {
   state.lang = lang === "ur" ? "ur" : "en";
@@ -1347,16 +1347,29 @@ function refreshProductAreas() {
    always computed from real wasPrice data, never invented. */
 const BANNER_DEFS = [
   { cat: "rice", headline: "Rice Deals", sub: "Premium Basmati & Steam Rice", bg: "linear-gradient(120deg,#0e7a34,#1fa84a 60%,#35c463)" },
-  { cat: "tea", headline: "Tapal Danedar", sub: "Pakistan's Favourite Chai", bg: "linear-gradient(120deg,#8e1414,#c62828 60%,#e04444)" },
+  /* Tea has a single product in the data, so the slide's other two
+     packshot tiles are real chai companions (sugar + mithai) matched
+     by name — every slide keeps the same 3-tile composition. */
+  { cat: "tea", headline: "Tapal Danedar", sub: "Pakistan's Favourite Chai", bg: "linear-gradient(120deg,#8e1414,#c62828 60%,#e04444)", fill: ["Sugar", "Mithai"] },
   { cat: "dry-fruits", headline: "Premium Dry Fruits", sub: "Almonds, Cashews & More", bg: "linear-gradient(120deg,#7a4a00,#b7791f 60%,#d9a441)" },
 ];
 const BANNER_BG_DEFAULT = "linear-gradient(120deg,#0e7a34,#1fa84a 60%,#35c463)";
 /* Up to 3 real packshots of a category for the banner composite —
    best-discounted first, then badged, then any with a photo. */
-function bannerPhotos(catId, lead) {
+function bannerPhotos(catId, lead, fillNames) {
   const list = catProducts(catId).filter((p) => imgUrl(p))
     .sort((a, b) => discountPct(b) - discountPct(a) || (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
-  const ordered = lead ? [lead, ...list.filter((p) => p.id !== lead.id)] : list;
+  const ordered = lead ? [lead, ...list.filter((p) => p.id !== lead.id)] : [...list];
+  /* Categories with fewer than 3 photos (tea has one product) fill the
+     remaining tiles with named real companion products so every slide
+     shows the same balanced 3-tile composition. */
+  for (const frag of fillNames || []) {
+    if (ordered.length >= 3) break;
+    const hit = state.products.find((p) =>
+      imgUrl(p) && !ordered.some((o) => o.id === p.id) &&
+      String(p.name || "").toLowerCase().includes(String(frag).toLowerCase()));
+    if (hit) ordered.push(hit);
+  }
   return ordered.slice(0, 3).map((p) => imgUrl(p));
 }
 function bannerSlides() {
@@ -1364,7 +1377,7 @@ function bannerSlides() {
   for (const def of BANNER_DEFS) {
     const rep = catRepProduct(def.cat);
     if (!rep) continue;
-    slides.push({ ...def, photos: bannerPhotos(def.cat, rep), off: catMaxOff(def.cat) });
+    slides.push({ ...def, photos: bannerPhotos(def.cat, rep, def.fill), off: catMaxOff(def.cat) });
   }
   if (slides.length < 2) {
     // Fallback: top discounted products as slides.
@@ -1751,7 +1764,9 @@ function updateCartBar() {
   document.body.classList.toggle("has-cart-bar", show);
   if (show) {
     $("cartBarCount").textContent = n === 1 ? t("itemsCountOne") : t("itemsCount", { n });
-    $("cartBarTotal").textContent = rs(cartTotals().total);
+    /* Never paint "Rs 0" for a non-empty cart before products load —
+       prices resolve through productById, so wait for the data. */
+    if (state.products.length) $("cartBarTotal").textContent = rs(cartTotals().total);
   }
 }
 
@@ -2718,6 +2733,10 @@ async function init() {
   updateBellBadge();
   syncHeaderHeight();
   await loadData();
+  /* Products are loaded now — repaint the cart badges + floating Basket
+     bar so a persisted cart shows its real total on first paint (the
+     pre-load call above could only count items, prices need products). */
+  updateCartBadges();
   detectPriceDrops();
   detectNewOffers();
   renderBanner();
