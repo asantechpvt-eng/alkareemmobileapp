@@ -9,7 +9,41 @@ orders, one admin. It is no longer a website shell.
 
 - App ID: `com.alkareem.cashcarry`
 - App name: Al-Kareem Cash & Carry
-- Version: 1.7.3 (Android versionCode 11)
+- Version: 1.7.4 (Android versionCode 12)
+
+## v1.7.4 — mobile 390px screenshot fixes (Dec 6, 2026)
+
+From 390×844 screenshots (home/shop/product/cart), each issue
+verified against current code before fixing:
+
+- **Shop header search clipped**: root cause was the sort
+  `<select>` — as a flex item it could not shrink below its
+  min-content width, so the shop-tools row overflowed the
+  viewport by ~100px at 360/390/420px (measured: document
+  scrollWidth 488 at 390px), widening the whole page. Fixed with
+  `min-width: 0` + `flex: 0 1 38%` on the select and
+  `flex: 1 1 0; min-width: 0` on the search wrap, plus
+  `overflow-x: clip` on html/body as a safety net.
+- **Save pill full-width on cards**: `.p-body` is a flex column,
+  so the pill stretched. Added `align-self: flex-start` — small
+  Tajir-style pill, matching the detail page.
+- **WhatsApp float overlap**: on phones it is now 48px and always
+  sits above the Basket bar + toast zone (124px), scroll content
+  clears its top (188px bottom padding), and it hides while
+  scrolling down (returns on scroll-up / after scroll stops).
+- **Cart tab pointer**: not reproduced — hit tests at the tab
+  centre pass in every settled state and a real click navigates;
+  the earlier timeout matches the account-prompt/onboarding
+  modal being up. Hardened anyway: tab bar z-index 46 (above
+  cart bar + WhatsApp float, below modals), toast is
+  `pointer-events: none` always.
+- **Detail price colour**: green → black (`var(--ink)`, adapts in
+  dark mode), Tajir-style; strikethrough + save pill unchanged.
+- **Cards exactly Tajir-style** (owner: "card b"): removed the
+  share icon and the OFFER/BESTSELLER pill from product cards —
+  heart top-left only, orange pack-size badge, padded white
+  packshot, black price, small save pill, ADD/stepper. Share
+  remains on the product detail page.
 
 ## v1.7.3 — mobile-parity polish (Dec 6, 2026)
 

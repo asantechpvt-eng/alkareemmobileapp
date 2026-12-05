@@ -1,6 +1,6 @@
 {
   "name": "alkareem-mobile-app",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "description": "Al-Kareem Cash & Carry — Android + iOS store app (local bundled storefront, live website APIs)",
   "main": "index.js",
   "scripts": {

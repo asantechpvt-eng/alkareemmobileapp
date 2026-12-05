@@ -1,4 +1,4 @@
-/* Al-Kareem Cash & Carry — store app styles (v1.7.3 Tajir design language, mobile-parity polish)
+/* Al-Kareem Cash & Carry — store app styles (v1.7.4 Tajir design language, mobile screenshot fixes)
    Primary color: Tajir green (header band, search icon, category labels,
    stepper arrows, floating Basket bar, active states) on clean white —
    Alkareem name/logo/products unchanged; gold survives only in the AK mark.
@@ -31,7 +31,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; overflow-x: clip; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   background: var(--bg);
@@ -311,7 +311,7 @@ html[dir="rtl"] .banner-packs { padding: 14px 4px 14px 16px; }
 /* Tajir yellow savings pill under the price (real wasPrice maths only).
    Small auto-width label, like Tajir's — never full card width. */
 .save-pill {
-  display: inline-block; width: auto; max-width: 100%;
+  display: inline-block; width: auto; max-width: 100%; align-self: flex-start;
   background: var(--save-yellow); color: #5d4300;
   font-size: .74rem; font-weight: 800; border-radius: 999px; padding: 4px 11px; margin-top: 5px;
 }
@@ -393,17 +393,21 @@ html[dir="rtl"] .banner-packs { padding: 14px 4px 14px 16px; }
 @media (min-width: 720px) { .cat-grid { grid-template-columns: repeat(5, 1fr); } }
 
 /* ---------- Shop tools ---------- */
-.shop-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.shop-tools { display: flex; gap: 8px; margin-bottom: 10px; min-width: 0; }
 .search-input-wrap {
-  flex: 1; display: flex; align-items: center; gap: 8px;
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px;
   background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px 0 14px; color: var(--muted);
   box-shadow: var(--shadow);
 }
 .search-input-wrap > svg { color: var(--red); flex: 0 0 auto; }
-.search-input-wrap input { flex: 1; border: none; outline: none; background: none; padding: 11px 0; color: var(--ink); min-width: 0; }
+.search-input-wrap input { flex: 1; border: none; outline: none; background: none; padding: 11px 0; color: var(--ink); min-width: 0; width: 100%; }
+/* min-width: 0 lets the select shrink below its min-content width —
+   without it the row overflowed the viewport (~100px) on phones,
+   widening the whole page and clipping the header search pill. */
 #shopSort {
+  flex: 0 1 38%; min-width: 0;
   border: 1px solid var(--line); border-radius: 999px; background: #fff;
-  padding: 0 10px; max-width: 42%; color: var(--ink); box-shadow: var(--shadow);
+  padding: 0 10px; max-width: 38%; color: var(--ink); box-shadow: var(--shadow);
 }
 .chip {
   flex: 0 0 auto; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
@@ -422,7 +426,7 @@ html[dir="rtl"] .banner-packs { padding: 14px 4px 14px 16px; }
 .detail-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .meta-chip { background: var(--gold-soft); color: var(--red-dark); border-radius: 999px; padding: 4px 11px; font-size: .78rem; font-weight: 700; }
 .detail-price { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 8px 0; }
-.detail-price .p-price { font-size: 1.5rem; color: var(--red); }
+.detail-price .p-price { font-size: 1.5rem; color: var(--ink); }
 .detail-desc { color: #3f4750; margin: 10px 0 16px; }
 .detail-actions { display: flex; gap: 10px; align-items: center; }
 .detail-actions .btn { flex: 1; }
@@ -553,12 +557,13 @@ html[dir="rtl"] .banner-packs { padding: 14px 4px 14px 16px; }
   background: var(--ink); color: #ffffff; padding: 11px 18px; border-radius: 999px;
   font-size: .88rem; font-weight: 700; z-index: 60; max-width: 88vw; text-align: center;
   box-shadow: 0 8px 24px rgba(0,0,0,.3); transition: opacity .25s ease;
+  pointer-events: none; /* informational only — never intercepts taps */
 }
 .toast.hidden { opacity: 0; pointer-events: none; display: block !important; }
 
 /* ---------- Tab bar ---------- */
 .tab-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; /* above cart-bar (44) + wa-float (45); below modals (90+) */
   height: calc(var(--tab-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: #fff; border-top: 1px solid var(--line);
@@ -848,8 +853,12 @@ body.has-cart-bar #screens { padding-bottom: calc(var(--tab-h) + env(safe-area-i
   background: var(--wa); color: #fff;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 22px rgba(18, 90, 45, .4);
+  transition: opacity .25s ease, transform .25s ease;
 }
 .wa-float:active { transform: scale(.93); }
+/* Hidden while scrolling down (JS toggles) so it never sits over
+   card content or description text mid-scroll. */
+.wa-float.wa-scroll-hidden { opacity: 0; pointer-events: none; transform: translateY(10px) scale(.9); }
 
 /* ---------- Free delivery progress ---------- */
 .free-delivery { margin: 10px 0 4px; }
@@ -1025,15 +1034,7 @@ body.has-cart-bar #screens { padding-bottom: calc(var(--tab-h) + env(safe-area-i
 .khata-date { color: var(--muted); font-size: .8rem; }
 .khata-amount { color: var(--red); font-size: 1rem; white-space: nowrap; }
 
-/* ---------- Share buttons ---------- */
-.share-btn {
-  position: absolute; top: 46px; left: 8px; z-index: 2;
-  width: 32px; height: 32px; border-radius: 50%;
-  background: rgba(255,255,255,.92); color: var(--muted);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,.18);
-}
-.share-btn:active { transform: scale(.9); }
+/* ---------- Share buttons (product detail page only) ---------- */
 .detail-icon-btns { display: inline-flex; gap: 8px; flex: 0 0 auto; }
 .detail-share-btn {
   width: 42px; height: 42px; border-radius: 50%;
@@ -1058,7 +1059,7 @@ html[dir="rtl"] body {
 html[dir="rtl"] .p-name { line-height: 1.8; min-height: 3.6em; }
 html[dir="rtl"] .back-btn svg { transform: scaleX(-1); }
 html[dir="rtl"] .fav-btn { left: auto; right: 8px; }
-html[dir="rtl"] .share-btn { left: auto; right: 8px; }
+
 html[dir="rtl"] .unit-badge { right: auto; left: 10px; }
 html[dir="rtl"] .p-badge { left: auto; right: 8px; }
 html[dir="rtl"] .cat-off { left: auto; right: 6px; }
@@ -1150,7 +1151,6 @@ html[dir="rtl"] input[type="tel"], html[dir="rtl"] #trackNumber { direction: ltr
 :root[data-theme="dark"] .timeline li.cancelled .dot { background: #f08a7d; border-color: #f08a7d; }
 :root[data-theme="dark"] .link-btn,
 :root[data-theme="dark"] .back-btn,
-:root[data-theme="dark"] .detail-price .p-price,
 :root[data-theme="dark"] .cart-line-price,
 :root[data-theme="dark"] .sum-row.total strong,
 :root[data-theme="dark"] .order-number-box strong,
@@ -1260,15 +1260,19 @@ html[dir="rtl"] .search-input-wrap { padding: 0 14px 0 8px; }
   .add-btn { min-width: 78px; padding: 7px 12px; font-size: .8rem; }
   .stepper button { width: 28px; height: 28px; }
   .stepper .qty { min-width: 32px; padding: 4px 5px; font-size: .86rem; }
-  .fav-btn, .share-btn { width: 30px; height: 30px; }
-  .share-btn { top: 43px; }
+  .fav-btn { width: 30px; height: 30px; }
 
   /* --- 6. Basket bar + tab bar + WhatsApp float at 390px --- */
   .cart-bar { padding: 11px 14px; font-size: .9rem; width: calc(100% - 24px); }
   .tab { font-size: .68rem; }
-  .wa-float { width: 50px; height: 50px; right: 12px; }
+  /* WhatsApp float: smaller on phones and ALWAYS above the Basket
+     bar + toast zone (124px) so it never sits over tappable card
+     content; scroll content clears its top (124+48+16=188). */
+  .wa-float { width: 48px; height: 48px; right: 12px; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 124px); }
   html[dir="rtl"] .wa-float { right: auto; left: 12px; }
-  body.has-cart-bar .wa-float { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 118px); }
+  body.has-cart-bar .wa-float { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 124px); }
+  #screens { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 188px); }
+  body.has-cart-bar #screens { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 188px); }
 
   /* --- 7. Detail page at 390px: stepper + Update Cart fit --- */
   .detail-body h2 { font-size: 1.22rem; }

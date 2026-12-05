@@ -1127,7 +1127,7 @@ function applyStaticStrings() {
   document.querySelectorAll("#langSeg .seg-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.lang === state.lang));
   const av = $("appVersion");
-  if (av) av.textContent = t("appVersion", { v: "1.7.3" });
+  if (av) av.textContent = t("appVersion", { v: "1.7.4" });
 }
 function setLanguage(lang) {
   state.lang = lang === "ur" ? "ur" : "en";
@@ -1303,19 +1303,17 @@ const shareSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" st
 function favBtnHtml(p) {
   return `<button class="fav-btn ${isFavorite(p.id) ? "active" : ""}" data-fav="${esc(p.id)}" aria-label="${esc(t("favorite"))}">${heartSvg}</button>`;
 }
-function shareBtnHtml(p) {
-  return `<button class="share-btn" data-share="${esc(p.id)}" aria-label="${esc(t("share"))}">${shareSvg}</button>`;
-}
-
 function productCard(p) {
   const unit = shortUnit(p.unit);
+  /* Tajir card exactly: heart top-left ONLY, orange pack-size badge
+     top-right, padded white packshot, black price, small save pill.
+     No share icon and no OFFER/BESTSELLER pill on cards (owner
+     Dec 6) — share lives on the product detail page only. */
   return `<article class="p-card">
     <div class="p-img-wrap" data-open="${esc(p.id)}">
       ${imgHtml(p)}
-      ${p.badge ? `<span class="p-badge">${esc(p.badge)}</span>` : ""}
       ${unit ? `<span class="unit-badge">${esc(unit)}</span>` : ""}
       ${favBtnHtml(p)}
-      ${shareBtnHtml(p)}
     </div>
     <div class="p-body" data-open="${esc(p.id)}">
       <span class="p-name">${esc(displayName(p))}</span>
@@ -2278,6 +2276,20 @@ const WA_FLOAT_SCREENS = ["home", "shop", "product"];
 function syncWaFloat() {
   $("waFloatBtn").classList.toggle("hidden", !WA_FLOAT_SCREENS.includes(state.screen));
 }
+/* WhatsApp float: hide while scrolling down so it never sits over
+   card content or description text mid-scroll; show again on
+   scroll-up or shortly after scrolling stops. */
+let waLastScrollY = 0, waScrollTimer = null;
+window.addEventListener("scroll", () => {
+  const btn = $("waFloatBtn");
+  if (!btn || btn.classList.contains("hidden")) return;
+  const y = window.scrollY;
+  if (y > waLastScrollY + 6 && y > 140) btn.classList.add("wa-scroll-hidden");
+  else if (y < waLastScrollY - 6) btn.classList.remove("wa-scroll-hidden");
+  waLastScrollY = y;
+  clearTimeout(waScrollTimer);
+  waScrollTimer = setTimeout(() => btn.classList.remove("wa-scroll-hidden"), 700);
+}, { passive: true });
 function navTo(screen, opts = {}) {
   if (opts.reset || TAB_SCREENS.includes(screen)) state.stack = [];
   else if (state.screen !== screen) state.stack.push(state.screen);
